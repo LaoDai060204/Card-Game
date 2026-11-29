@@ -36,8 +36,7 @@ namespace MDPro3.UI.ServantUI
             if (Program.exitOnReturn)
                 return;
 
-            Program.instance.solo.SwitchCondition(SoloSelector.Condition.ForSolo);
-            Program.instance.ShiftToServant(Program.instance.solo);
+            CoreDuel.CoreDuelScreen.Open();
         }
 
         public void OnOnline()

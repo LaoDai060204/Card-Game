@@ -33,7 +33,7 @@ namespace MDPro3.Servant
 
         public override void OnExit()
         {
-            if (Program.exitOnReturn)
+            if (Program.exitOnReturn || CoreDuel.CoreDuelScreen.IsOpen)
                 return;
 
             List<string> selections = new()
@@ -75,7 +75,7 @@ namespace MDPro3.Servant
 
         public override void PerFrameFunction()
         {
-            if (NeedResponseInput())
+            if (!CoreDuel.CoreDuelScreen.IsOpen && NeedResponseInput())
             {
                 if (UserInput.WasCancelPressed)
                     OnReturn();
@@ -97,6 +97,8 @@ namespace MDPro3.Servant
 
         public override void Select(bool forced = false)
         {
+            if (CoreDuel.CoreDuelScreen.IsOpen)
+                return;
             if (!forced && !UserInput.NeedDefaultSelect())
                 return;
 
