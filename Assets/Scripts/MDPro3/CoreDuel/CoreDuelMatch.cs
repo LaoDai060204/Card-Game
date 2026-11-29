@@ -56,14 +56,16 @@ namespace MDPro3.CoreDuel
         public string LastAction { get; private set; } = "Choose a card to play.";
         public event Action<DuelCard> UnitDeployed;
 
-        public CoreDuelMatch(Faction player, Faction rival, int seed)
+        public CoreDuelMatch(Faction player, Faction rival, int seed, IReadOnlyList<DuelCard> customDeck = null)
         {
             Sides = new[] { new DuelSide(player), new DuelSide(rival) };
             var rng = new Random(seed);
             var id = 0;
             foreach (var side in Sides)
             {
-                foreach (var card in DuelDecks.Create(side.Faction))
+                var cards = side == Sides[0] && IsValidDeck(side.Faction, customDeck)
+                    ? customDeck : DuelDecks.Create(side.Faction);
+                foreach (var card in cards)
                     side.Deck.Add(new DuelPiece(++id, card));
                 for (var i = side.Deck.Count - 1; i > 0; i--)
                 {
@@ -74,6 +76,15 @@ namespace MDPro3.CoreDuel
                 }
                 Draw(side, 4);
             }
+        }
+
+        public static bool IsValidDeck(Faction faction, IReadOnlyList<DuelCard> cards)
+        {
+            if (cards == null || cards.Count != DuelDecks.Size)
+                return false;
+            var catalogue = DuelDecks.Catalogue(faction);
+            return cards.All(catalogue.Contains)
+                && cards.GroupBy(card => card).All(group => group.Count() <= DuelDecks.CopyLimit);
         }
 
         public int Price(int player, DuelCard card)
