@@ -78,6 +78,8 @@ namespace MDPro3.CoreDuel
                 new DuelCard("Scud Beast", Faction.Ember, CardType.Unit, 3, 4, 6, 1, code: "26RBS01-003"),
                 new DuelCard("Zekūga, Infernal Phoenix", Faction.Ember, CardType.Unit, 7, 8, 11, 3, code: "26RBS03-X03"),
                 new DuelCard("Blaze Draw", Faction.Ember, CardType.Spell, 3, effect: CardEffect.Draw, amount: 2, code: "26RSD09-012"),
+                new DuelCard("Roppu=Yāra", Faction.Ember, CardType.Unit, 2, 2, 3, 1, code: "26RBS02-002"),
+                new DuelCard("Ritenia, Crimson Bladeflower", Faction.Ember, CardType.Unit, 6, 6, 8, 2, code: "26RBS03-X01"),
             },
             new[]
             {
@@ -92,6 +94,8 @@ namespace MDPro3.CoreDuel
                 new DuelCard("Garudi", Faction.Echo, CardType.Unit, 2, 3, 5, 1, code: "26RBS03-012"),
                 new DuelCard("Aster Bladeflower Rindorin", Faction.Echo, CardType.Unit, 6, 6, 10, 2, false,
                     CardEffect.Draw, 1, code: "26RBS03-X04"),
+                new DuelCard("Desperado of the Demon Realm’s Seven Generals", Faction.Echo, CardType.Unit, 8, 6, 9, 2,
+                    code: "26RBS03-X06"),
             },
             new[]
             {
@@ -105,6 +109,8 @@ namespace MDPro3.CoreDuel
                 new DuelCard("Mola Mola", Faction.Tide, CardType.Unit, 4, 5, 8, 2, code: "26RSD03-005"),
                 new DuelCard("Monocaul", Faction.Tide, CardType.Unit, 3, 4, 7, 1, code: "26RSD10-004"),
                 new DuelCard("Vortex Shave", Faction.Tide, CardType.Spell, 3, effect: CardEffect.Scorch, amount: 4, code: "26RSD03-013"),
+                new DuelCard("Sharp Thorn", Faction.Tide, CardType.Spell, 5, effect: CardEffect.Scorch, amount: 6,
+                    code: "26RBS03-097"),
             },
             new[]
             {

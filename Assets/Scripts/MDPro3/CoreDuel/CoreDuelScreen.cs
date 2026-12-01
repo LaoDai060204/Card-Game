@@ -17,8 +17,9 @@ namespace MDPro3.CoreDuel
 
         public static bool IsOpen => instance != null;
 
-        private readonly Dictionary<string, Texture> art = new();
+        private readonly Dictionary<string, Texture2D> art = new();
         private readonly Dictionary<int, Button> cardButtons = new();
+        private System.Action onClose;
         private Font font;
         private RectTransform content;
         private CanvasGroup controls;
@@ -29,6 +30,10 @@ namespace MDPro3.CoreDuel
         private Text playerStats;
         private Text rivalStats;
         private Text turnText;
+        private readonly Text[] phaseSteps = new Text[3];
+        private readonly RectTransform[] piles = new RectTransform[2];
+        private readonly int[] shownDeck = new int[2];
+        private readonly int[] shownTrash = new int[2];
         private Text status;
         private Text selectionTitle;
         private Text selectionDetails;
@@ -54,13 +59,14 @@ namespace MDPro3.CoreDuel
         private CoreDuelCutIn cutIn;
         private float nextBotAction;
 
-        public static void Open()
+        public static void Open(System.Action closed = null)
         {
             if (IsOpen)
                 return;
             var root = new GameObject("Core Duel", typeof(RectTransform), typeof(Canvas),
                 typeof(CanvasScaler), typeof(GraphicRaycaster));
             instance = root.AddComponent<CoreDuelScreen>();
+            instance.onClose = closed;
             instance.Initialize();
         }
 
@@ -127,6 +133,7 @@ namespace MDPro3.CoreDuel
                 EventSystem.current.SetSelectedGameObject(savedSelection);
             gameObject.SetActive(false);
             Destroy(gameObject);
+            onClose?.Invoke();
         }
 
         private void OnDestroy()
@@ -134,6 +141,9 @@ namespace MDPro3.CoreDuel
             if (match != null)
                 match.UnitDeployed -= OnSummon;
             cutIn?.Dispose();
+            foreach (var texture in art.Values)
+                if (texture != null)
+                    Destroy(texture);
             if (instance == this)
                 instance = null;
         }
@@ -176,44 +186,51 @@ namespace MDPro3.CoreDuel
             Label(content, returnFromMatch == ScreenPage.Training ? "TRAINING" : "FREE BATTLE", 17, Muted,
                 TextAnchor.MiddleRight, .778f, .933f, .968f, .991f);
 
-            Surface(content, .199f, .284f, .769f, .852f, mats[Setting("Mat", matNames.Length)], Teal, true);
-            Line(content, .207f, .563f, .761f, .569f, Color.Lerp(Panel, Teal, .26f));
-            Label(content, "RIVAL FIELD", 15, Rose, TextAnchor.MiddleLeft, .214f, .808f, .394f, .846f);
-            Label(content, "YOUR FIELD", 15, Teal, TextAnchor.MiddleLeft, .214f, .522f, .394f, .56f);
-            rivalField = Row(content, "Rival Units", .212f, .581f, .758f, .799f);
-            playerField = Row(content, "Your Units", .212f, .295f, .758f, .515f);
-            rivalHand = Box(content, "Hidden rival hand", .309f, .866f, .731f, .921f);
+            Surface(content, .178f, .258f, .771f, .854f, mats[Setting("Mat", matNames.Length)], Teal, true);
+            rivalField = Row(content, "Rival Units", .190f, .574f, .758f, .811f);
+            playerField = Row(content, "Your Units", .190f, .275f, .758f, .511f);
+            rivalHand = Box(content, "Hidden rival hand", .314f, .865f, .757f, .921f);
             shownRivalHand = -1;
-            Label(content, "RIVAL HAND", 14, Rose, TextAnchor.MiddleLeft, .207f, .864f, .308f, .92f);
+            Label(content, "RIVAL HAND", 15, Rose, TextAnchor.MiddleLeft, .182f, .864f, .31f, .92f);
+            Line(content, .178f, .546f, .771f, .553f, Color.Lerp(Panel, Teal, .52f));
+            var timeline = Box(content, "Turn steps", .352f, .52f, .594f, .573f);
+            Paint(timeline, "Steps background", 0, 0, 1, 1, Back).raycastTarget = false;
+            for (var i = 0; i < phaseSteps.Length; i++)
+            {
+                var left = i / 3f;
+                phaseSteps[i] = Label(timeline, ((DuelPhase)i).ToString().ToUpperInvariant(),
+                    16, Muted, TextAnchor.MiddleCenter, left, .03f, left + 1 / 3f, .97f);
+            }
+            Label(content, "RIVAL FIELD", 15, Rose, TextAnchor.MiddleLeft, .19f, .817f, .395f, .848f);
+            Label(content, "YOUR FIELD", 15, Teal, TextAnchor.MiddleLeft, .19f, .512f, .349f, .545f);
 
-            Paint(content, "Rival resources", .03f, .6f, .18f, .853f, Panel);
-            Paint(content, "Player resources", .03f, .277f, .18f, .542f, Panel);
-            Line(content, .03f, .852f, .18f, .857f, Rose);
-            Line(content, .03f, .541f, .18f, .546f, Teal);
-            rivalStats = Label(content, "", 21, Ink, TextAnchor.MiddleLeft, .04f, .613f, .174f, .842f);
-            playerStats = Label(content, "", 21, Ink, TextAnchor.MiddleLeft, .04f, .29f, .174f, .53f);
-            CardBack(content, .058f, .138f, .151f, .271f, sleeves[Setting("Sleeve", sleeveNames.Length)]);
-            Picture(content, ProfileArt(), .053f, .084f, .158f, .148f);
+            rivalStats = ResourceReadout("Rival", .613f, .85f, Rose);
+            playerStats = ResourceReadout("You", .263f, .50f, Teal);
+            Picture(content, ProfileArt(), .043f, .086f, .145f, .232f);
+            piles[1] = Box(content, "Rival piles", .786f, .75f, .969f, .891f);
+            piles[0] = Box(content, "Player piles", .786f, .084f, .969f, .225f);
+            shownDeck[0] = shownDeck[1] = -1;
+            shownTrash[0] = shownTrash[1] = -1;
 
-            Paint(content, "Command panel", .791f, .238f, .968f, .853f, Panel);
-            var artFrame = Box(content, "Selected card preview", .799f, .532f, .96f, .842f);
+            Paint(content, "Command panel", .786f, .243f, .969f, .733f, Panel);
+            var artFrame = Box(content, "Selected card preview", .794f, .477f, .96f, .725f);
             selectedArt = Box(artFrame, "Selected image", 0, 0, 1, 1).gameObject.AddComponent<RawImage>();
             selectedArt.raycastTarget = false;
             selectedArtAspect = selectedArt.gameObject.AddComponent<AspectRatioFitter>();
             selectedArtAspect.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             selectionTitle = Label(content, "Select a card", 23, Ink, TextAnchor.UpperLeft,
-                .803f, .474f, .957f, .529f);
+                .794f, .41f, .958f, .475f);
             selectionDetails = Label(content, "", 17, Muted, TextAnchor.UpperLeft,
-                .803f, .371f, .957f, .469f);
-            zoom = ButtonAt(content, "Inspect", .859f, .795f, .958f, .843f, () => ShowCardZoom(inspected?.Card));
-            play = ButtonAt(content, "Play card", .802f, .322f, .958f, .369f, PlaySelected);
-            addCore = ButtonAt(content, "Add Core", .802f, .271f, .877f, .316f, () => SetRank(true));
-            returnCore = ButtonAt(content, "Return Core", .881f, .271f, .958f, .316f, () => SetRank(false));
-            strike = ButtonAt(content, "Strike Life", .802f, .183f, .958f, .228f, StrikeLife);
-            recycle = ButtonAt(content, "Recycle", .802f, .183f, .958f, .228f, Recycle);
+                .794f, .343f, .958f, .407f);
+            zoom = ButtonAt(content, "Inspect", .795f, .679f, .871f, .723f, () => ShowCardZoom(inspected?.Card));
+            play = ButtonAt(content, "Play card", .794f, .295f, .87f, .338f, PlaySelected);
+            addCore = ButtonAt(content, "Add Core", .794f, .249f, .87f, .29f, () => SetRank(true));
+            returnCore = ButtonAt(content, "Return Core", .878f, .249f, .961f, .29f, () => SetRank(false));
+            strike = ButtonAt(content, "Strike Life", .878f, .295f, .961f, .338f, StrikeLife);
+            recycle = ButtonAt(content, "Recycle", .878f, .295f, .961f, .338f, Recycle);
 
-            Label(content, "YOUR HAND", 15, Teal, TextAnchor.MiddleLeft, .207f, .239f, .389f, .283f);
-            hand = Row(content, "Hand", .207f, .077f, .769f, .236f);
+            Label(content, "YOUR HAND", 15, Teal, TextAnchor.MiddleLeft, .182f, .219f, .389f, .255f);
+            hand = Row(content, "Hand", .182f, .08f, .765f, .218f);
             status = Label(content, "", 17, Ink, TextAnchor.MiddleLeft, .21f, .013f, .789f, .059f);
             leave = Footer("Leave duel", LeaveBattle);
             advance = ButtonAt(content, "Battle", .796f, .014f, .967f, .061f, Advance);
@@ -238,10 +255,16 @@ namespace MDPro3.CoreDuel
                 inspected = null;
             turnText.text = match.Phase == DuelPhase.Finished
                 ? (match.Winner == 0 ? "Victory" : "Defeat")
-                : $"Turn {match.Turn}  ·  {(yourTurn ? "You" : "Rival")}  /  {match.Phase}";
-            playerStats.text = Stats("YOU", own);
-            rivalStats.text = Stats("RIVAL", foe);
-            status.text = match.CanAttack(0, selected) ? "Choose a rival Unit or strike Life." : match.LastAction;
+                : $"Turn {match.Turn}  ·  {(yourTurn ? "You" : "Rival")}";
+            for (var i = 0; i < phaseSteps.Length; i++)
+                phaseSteps[i].color = (DuelPhase)i == match.Phase ? Gold : Muted;
+            playerStats.text = Stats(own);
+            rivalStats.text = Stats(foe);
+            DrawPiles(0, own);
+            DrawPiles(1, foe);
+            status.text = match.CanAttack(0, selected)
+                ? (match.CanTarget(0, null) ? "Choose a rival Unit or strike Life." : "Choose a ready rival Guard.")
+                : match.LastAction;
             advanceText.text = match.Phase switch
             {
                 DuelPhase.Deploy => "Battle",
@@ -282,6 +305,41 @@ namespace MDPro3.CoreDuel
             Label(rivalHand, count.ToString(), 18, Ink, TextAnchor.MiddleRight, .84f, .08f, .97f, .95f);
         }
 
+        private Text ResourceReadout(string name, float bottom, float top, Color accent)
+        {
+            var panel = Box(content, name + " resources", .032f, bottom, .164f, top);
+            Surface(panel, 0, 0, 1, 1, Panel, accent);
+            Label(panel, name.ToUpperInvariant(), 19, accent, TextAnchor.MiddleLeft, .085f, .76f, .92f, .95f);
+            Line(panel, .085f, .745f, .907f, .758f, accent);
+            return Label(panel, "", 24, Ink, TextAnchor.MiddleLeft, .085f, .04f, .95f, .733f);
+        }
+
+        private void DrawPiles(int owner, DuelSide side)
+        {
+            if (shownDeck[owner] == side.Deck.Count && shownTrash[owner] == side.Discard.Count)
+                return;
+            shownDeck[owner] = side.Deck.Count;
+            shownTrash[owner] = side.Discard.Count;
+            var rail = piles[owner];
+            Clear(rail);
+            var accent = owner == 0 ? sleeves[Setting("Sleeve", sleeveNames.Length)] : Rose;
+            Paint(rail, "Pile surface", 0, 0, 1, 1, Panel).raycastTarget = false;
+            if (side.Deck.Count > 0)
+                CardBack(rail, .055f, .225f, .45f, .95f, accent);
+            var top = side.Discard.Count == 0 ? null : side.Discard[side.Discard.Count - 1].Card;
+            if (top != null)
+            {
+                var trash = ButtonAt(rail, "", .545f, .228f, .945f, .95f, () => ShowCardZoom(top));
+                Tint(trash, Color.Lerp(Panel, Accent(top.Faction), .18f));
+                var texture = Preview(top);
+                Picture(trash.transform, texture, .05f, .04f, .95f, .96f);
+                if (texture == null)
+                    Label(trash.transform, top.Name, 14, Ink, TextAnchor.MiddleCenter, .05f, .08f, .95f, .92f);
+            }
+            Label(rail, $"DECK {side.Deck.Count}", 16, Ink, TextAnchor.MiddleCenter, .03f, .012f, .477f, .222f);
+            Label(rail, $"TRASH {side.Discard.Count}", 16, Ink, TextAnchor.MiddleCenter, .525f, .012f, .985f, .222f);
+        }
+
         private int FocusedCardId()
         {
             var current = EventSystem.current == null ? null : EventSystem.current.currentSelectedGameObject;
@@ -300,14 +358,16 @@ namespace MDPro3.CoreDuel
                 var box = Box(row, definition.Name, 0, 0, 1, 1);
                 box.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
                 var slot = MakeButton(box, "", () => SelectCard(piece, owner));
-                Tint(slot, Color.Lerp(Panel, Accent(definition.Faction), piece == inspected ? .38f : .12f));
+                var choosingTarget = owner == 1 && match.CanAttack(0, selected);
+                var validTarget = choosingTarget && match.CanTarget(0, piece);
+                Tint(slot, Color.Lerp(Panel, Accent(definition.Faction), piece == inspected || validTarget ? .38f : .12f));
                 var stats = inHand
                     ? $"Cost {match.Price(owner, definition)}"
                     : (definition.Type == CardType.Unit
-                        ? $"{piece.Power * 1000:N0} BP  ·  {piece.Cores}C  ·  {(piece.Exhausted ? "Tired" : "Ready")}"
+                        ? $"Lv{(piece.Ranked ? 2 : 1)} · {piece.Cores}C · {piece.Power * 1000:N0} BP"
                         : "Cost reduction");
-                CardContents(box, definition, stats, piece == inspected);
-                slot.interactable = owner == 0 || !match.CanAttack(0, selected) || match.CanTarget(0, piece);
+                CardContents(box, definition, stats, piece == inspected || validTarget, !inHand && piece.Exhausted);
+                slot.interactable = !choosingTarget || validTarget;
                 cardButtons.Add(piece.Id, slot);
             }
         }
@@ -337,7 +397,7 @@ namespace MDPro3.CoreDuel
             var owner = match.Sides[0];
             var onField = inspected != null && (owner.Field.Contains(inspected) || match.Sides[1].Field.Contains(inspected));
             var card = inspected?.Card;
-            var texture = Face(card);
+            var texture = Preview(card);
             selectedArt.texture = texture;
             selectedArt.gameObject.SetActive(texture != null);
             zoom.interactable = card != null;
@@ -350,7 +410,7 @@ namespace MDPro3.CoreDuel
                 if (card.Type != CardType.Unit)
                     hint = card.Rules;
                 else if (onField)
-                    hint = $"Rank {(inspected.Ranked ? 2 : 1)}  ·  Strike {card.Strike} Life\n{card.Rules}";
+                    hint = $"Lv{(inspected.Ranked ? 2 : 1)}  ·  {(inspected.Exhausted ? "Exhausted" : "Ready")}\n{card.Rules}";
                 else
                     hint = $"{card.Power * 1000:N0} / {card.RankPower * 1000:N0} BP  ·  Strike {card.Strike}\n{card.Rules}";
             }
@@ -420,8 +480,8 @@ namespace MDPro3.CoreDuel
                 Focus(advance.interactable ? advance : leave);
         }
 
-        private static string Stats(string label, DuelSide side) =>
-            $"{label} / {side.Faction}\n\nLIFE  {side.Life}\nCORE  {side.Reserve}   SPENT  {side.Spent}\nDECK  {side.Deck.Count}   DISCARD  {side.Discard.Count}";
+        private static string Stats(DuelSide side) =>
+            $"{side.Faction}\nLIFE   {side.Life}\nRESERVE   {side.Reserve}\nSPENT   {side.Spent}";
 
         private static Color Accent(Faction faction) => faction switch
         {

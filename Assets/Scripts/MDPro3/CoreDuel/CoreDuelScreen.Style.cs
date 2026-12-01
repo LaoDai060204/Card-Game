@@ -1,3 +1,4 @@
+using MDPro3.IO;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -89,27 +90,41 @@ namespace MDPro3.CoreDuel
             PlayerPrefs.Save();
         }
 
-        private Texture Face(DuelCard card)
-        {
-            if (card == null)
-                return null;
-            if (card.Code != null)
-            {
-                var face = LoadTexture($"Face-{card.Code}");
-                if (face != null)
-                    return face;
-            }
-            return card.ArtKey == null ? null : LoadTexture($"Art-{card.ArtKey}");
-        }
+        private Texture Face(DuelCard card) =>
+            CardPicture(Program.PATH_OVER_FRAME, card?.Code, ".png")
+            ?? CardPicture(Program.PATH_OVER_FRAME, card?.Code, ".jpg");
 
-        private Texture LoadTexture(string resourceName)
+        private Texture Illustration(string code) => CardPicture(Program.PATH_ART, code, ".jpg");
+
+        private Texture Closeup(string code) => CardPicture(Program.PATH_CLOSEUP, code, ".png");
+
+        private Texture Preview(DuelCard card) => Face(card) ?? Closeup(card?.Code) ?? Illustration(card?.Code);
+
+        private Texture CardPicture(string folder, string code, string extension)
         {
-            if (!art.TryGetValue(resourceName, out var texture))
-                art.Add(resourceName, texture = Resources.Load<Texture>($"CoreDuel/{resourceName}"));
+            if (string.IsNullOrEmpty(code))
+                return null;
+            // Use the same loose file and expansion archive index as the rest of the project.
+            var path = folder + code + extension;
+            if (!art.TryGetValue(path, out var texture))
+            {
+                var bytes = FileManager.GetFile(path);
+                if (bytes != null)
+                {
+                    texture = new Texture2D(2, 2);
+                    if (!texture.LoadImage(bytes, true))
+                    {
+                        Destroy(texture);
+                        texture = null;
+                    }
+                }
+                art.Add(path, texture);
+            }
             return texture;
         }
 
-        private static void Picture(Transform parent, Texture texture, float left, float bottom, float right, float top)
+        private static void Picture(Transform parent, Texture texture, float left, float bottom, float right,
+            float top, bool sideways = false)
         {
             if (texture == null)
                 return;
@@ -120,24 +135,40 @@ namespace MDPro3.CoreDuel
             var fit = graphic.gameObject.AddComponent<AspectRatioFitter>();
             fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             fit.aspectRatio = (float)texture.width / texture.height;
+            if (sideways)
+                graphic.rectTransform.localEulerAngles = new Vector3(0, 0, 90);
         }
 
-        private void CardContents(RectTransform box, DuelCard card, string caption, bool selectedCard)
+        private void CardContents(RectTransform box, DuelCard card, string caption, bool selectedCard,
+            bool sideways = false)
         {
             var accent = selectedCard ? Gold : Accent(card.Faction);
-            Line(box, .04f, .95f, .96f, .975f, accent);
             var texture = Face(card);
-            Picture(box, texture, .06f, .26f, .94f, .94f);
-            if (texture == null)
+            if (texture != null)
             {
-                Surface(box, .065f, .29f, .935f, .936f, Back, accent);
-                Label(box, card.Type.ToString().ToUpperInvariant(), 20, accent, TextAnchor.MiddleCenter,
-                    .10f, .46f, .90f, .71f);
-                Label(box, card.Code ?? card.Faction.ToString(), 14, Muted, TextAnchor.MiddleCenter,
-                    .10f, .33f, .90f, .48f);
+                Picture(box, texture, .035f, sideways ? .26f : .135f, .965f, sideways ? .835f : .96f, sideways);
             }
-            Label(box, card.Name, 18, Ink, TextAnchor.MiddleCenter, .05f, .112f, .95f, .27f);
-            Label(box, caption, 15, accent, TextAnchor.MiddleCenter, .05f, .015f, .95f, .115f);
+            else
+            {
+                var illustration = Illustration(card.Code) ?? Closeup(card.Code);
+                var well = Box(box, "Card illustration", .066f, .30f, .934f, .939f);
+                if (sideways)
+                {
+                    well.anchorMin = new Vector2(.19f, .33f);
+                    well.anchorMax = new Vector2(.81f, .855f);
+                    well.localEulerAngles = new Vector3(0, 0, 90);
+                }
+                Surface(well, 0, 0, 1, 1, Back, accent);
+                Picture(well, illustration, .035f, .035f, .965f, .965f);
+                if (illustration == null)
+                    Label(well, card.Type.ToString().ToUpperInvariant(), 18, accent, TextAnchor.MiddleCenter,
+                        .09f, .38f, .91f, .63f);
+                Label(box, card.Name, 17, Ink, TextAnchor.MiddleCenter, .05f, .132f, .95f, .299f);
+            }
+            Line(box, .045f, .958f, .955f, .978f, accent);
+            Line(box, .045f, .12f, .955f, .132f, selectedCard ? Gold : Color.Lerp(Back, accent, .68f));
+            Paint(box, "Card readout", .046f, .011f, .954f, .12f, Back).raycastTarget = false;
+            Label(box, caption, 16, Ink, TextAnchor.MiddleCenter, .05f, .014f, .95f, .12f);
         }
 
         private void CardBack(Transform parent, float left, float bottom, float right, float top, Color accent)
@@ -153,8 +184,8 @@ namespace MDPro3.CoreDuel
         {
             return Setting("Emblem", emblemNames.Length) switch
             {
-                1 => LoadTexture("Art-26RBS01-X03"),
-                2 => LoadTexture("Art-26RCB01-X07"),
+                1 => Closeup("26RBS01-X03"),
+                2 => Closeup("26RCB01-X07"),
                 _ => null,
             };
         }
@@ -171,8 +202,9 @@ namespace MDPro3.CoreDuel
                 content.anchorMax.x, content.anchorMax.y);
             var poster = Box(zoomFrame, "Card inspection", .17f, .084f, .83f, .91f);
             Surface(poster, 0, 0, 1, 1, Panel, Accent(card.Faction));
-            Picture(poster, Face(card), .02f, .045f, .495f, .965f);
-            if (Face(card) == null)
+            var preview = Preview(card);
+            Picture(poster, preview, .02f, .045f, .495f, .965f);
+            if (preview == null)
             {
                 CardBack(poster, .06f, .108f, .456f, .887f, Accent(card.Faction));
                 Label(poster, card.Code ?? card.Faction.ToString(), 25, Teal, TextAnchor.MiddleCenter,

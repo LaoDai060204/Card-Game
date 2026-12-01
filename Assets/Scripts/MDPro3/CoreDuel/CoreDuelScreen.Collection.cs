@@ -8,6 +8,7 @@ namespace MDPro3.CoreDuel
 {
     public sealed partial class CoreDuelScreen
     {
+        private const int CardsPerShelf = 6;
         private readonly Dictionary<Faction, int[]> drafts = new();
         private int collectionFilter;
         private Faction collectionFaction;
@@ -50,6 +51,7 @@ namespace MDPro3.CoreDuel
                 collectionFilter == 0 || (int)catalogue[index].Type == collectionFilter - 1).ToArray();
             if (selectedIndex < 0 || selectedIndex >= catalogue.Count)
                 selectedIndex = visible.FirstOrDefault();
+            var shelf = Mathf.Max(0, System.Array.IndexOf(visible, selectedIndex)) / CardsPerShelf;
             var card = catalogue[selectedIndex];
             selectedCollectionIndex = selectedIndex;
 
@@ -80,14 +82,27 @@ namespace MDPro3.CoreDuel
             ShowInspector(card);
             var draft = editing ? Draft(faction) : null;
             Paint(content, "Collection shelf", .336f, editing ? .484f : .193f, .97f, .812f, Panel);
-            var upper = Row(content, "Collection cards", .344f, editing ? .511f : .242f,
+            var upper = Box(content, "Collection cards", .344f, editing ? .511f : .242f,
                 .962f, editing ? .752f : .741f);
             Label(content, $"COLLECTION  /  {visible.Length} CARD TYPES", 18, Teal, TextAnchor.MiddleLeft,
-                .346f, .764f, .925f, .814f);
-            foreach (var index in visible)
+                .346f, .764f, .675f, .814f);
+            if (visible.Length > CardsPerShelf)
             {
+                var previous = ButtonAt(content, "<", .744f, .768f, .802f, .806f,
+                    () => ShowCollection(editing, faction, visible[(shelf - 1) * CardsPerShelf]));
+                previous.interactable = shelf > 0;
+                Label(content, $"{shelf + 1} / {(visible.Length + CardsPerShelf - 1) / CardsPerShelf}",
+                    17, Muted, TextAnchor.MiddleCenter, .802f, .768f, .903f, .806f);
+                var next = ButtonAt(content, ">", .903f, .768f, .961f, .806f,
+                    () => ShowCollection(editing, faction, visible[(shelf + 1) * CardsPerShelf]));
+                next.interactable = (shelf + 1) * CardsPerShelf < visible.Length;
+            }
+            for (var offset = 0; offset < CardsPerShelf && shelf * CardsPerShelf + offset < visible.Length; offset++)
+            {
+                var index = visible[shelf * CardsPerShelf + offset];
                 var definition = catalogue[index];
-                var slot = Box(upper, definition.Name, 0, 0, 1, 1);
+                var left = (float)offset / CardsPerShelf;
+                var slot = Box(upper, definition.Name, left + .006f, 0, left + .158f, 1);
                 var button = MakeButton(slot, "", () => ShowCollection(editing, faction, index));
                 Tint(button, index == selectedIndex ? new Color(.16f, .24f, .27f) : Back);
                 var info = editing ? $"Cost {definition.Cost}  ·  ×{draft[index]}" : $"Cost {definition.Cost}";
@@ -106,20 +121,21 @@ namespace MDPro3.CoreDuel
         {
             var inspect = Box(content, "Card details", .031f, .11f, .31f, .892f);
             Surface(inspect, 0, 0, 1, 1, Panel, Accent(card.Faction));
-            Picture(inspect, Face(card), .08f, .37f, .92f, .965f);
-            if (Face(card) == null)
+            var preview = Preview(card);
+            Picture(inspect, preview, .045f, .326f, .955f, .981f);
+            if (preview == null)
             {
                 CardBack(inspect, .15f, .411f, .85f, .936f, Accent(card.Faction));
                 Label(inspect, card.Code ?? card.Faction.ToString(), 23, Teal, TextAnchor.MiddleCenter,
                     .16f, .57f, .84f, .752f);
             }
-            Paint(inspect, "Rules panel", 0, 0, 1, .369f, Panel);
-            Label(inspect, card.Name, 24, Ink, TextAnchor.MiddleLeft, .055f, .266f, .957f, .362f);
+            Paint(inspect, "Rules panel", 0, 0, 1, .313f, Panel);
+            Label(inspect, card.Name, 24, Ink, TextAnchor.MiddleLeft, .055f, .235f, .957f, .312f);
             var stats = card.Type == CardType.Unit
                 ? $"Cost {card.Cost}  ·  Rank 1 {card.Power * 1000:N0} BP / Rank 2 {card.RankPower * 1000:N0} BP"
                 : $"{card.Type}  ·  Cost {card.Cost}";
-            Label(inspect, $"CORE DUEL  /  {stats}", 15, Teal, TextAnchor.MiddleLeft, .055f, .216f, .956f, .263f);
-            Label(inspect, card.Rules, 18, Muted, TextAnchor.UpperLeft, .055f, .099f, .952f, .198f);
+            Label(inspect, $"CORE DUEL  /  {stats}", 15, Teal, TextAnchor.MiddleLeft, .055f, .183f, .956f, .235f);
+            Label(inspect, card.Rules, 18, Muted, TextAnchor.UpperLeft, .055f, .091f, .952f, .178f);
             ButtonAt(inspect, "Inspect", .054f, .016f, .946f, .084f, () => ShowCardZoom(card));
         }
 
@@ -183,10 +199,12 @@ namespace MDPro3.CoreDuel
             var total = draft.Sum();
             Paint(content, "Cost curve panel", .045f, .16f, .652f, .855f, Panel);
             Label(content, "COST DISTRIBUTION", 23, Teal, TextAnchor.MiddleLeft, .072f, .758f, .593f, .845f);
-            for (var value = 0; value <= 7; value++)
+            var highestCost = catalogue.Max(card => card.Cost);
+            var rowHeight = .57f / (highestCost + 1);
+            for (var value = 0; value <= highestCost; value++)
             {
                 var count = Enumerable.Range(0, catalogue.Count).Where(i => catalogue[i].Cost == value).Sum(i => draft[i]);
-                var bottom = .68f - value * .07f;
+                var bottom = .68f - value * rowHeight;
                 Label(content, value.ToString(), 20, Ink, TextAnchor.MiddleLeft, .079f, bottom, .143f, bottom + .037f);
                 Paint(content, "Track", .149f, bottom, .553f, bottom + .037f, Back);
                 if (count > 0)
@@ -232,9 +250,10 @@ namespace MDPro3.CoreDuel
             var defaults = catalogue.Select(card => starter[card].Count()).ToArray();
             var stored = PlayerPrefs.GetString(DeckKey(faction), "");
             var values = stored.Split(',');
-            if (values.Length != catalogue.Count)
+            if (values.Length < 9 || values.Length > catalogue.Count)
                 return defaults;
             var counts = new int[catalogue.Count];
+            // This list only appends new card types. Older saves omit their zero counts.
             for (var i = 0; i < values.Length; i++)
             {
                 if (!int.TryParse(values[i], NumberStyles.None, CultureInfo.InvariantCulture, out counts[i])

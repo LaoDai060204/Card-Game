@@ -28,44 +28,44 @@ namespace MDPro3.CoreDuel
         private void ShowHub()
         {
             OpenPage(ScreenPage.Hub);
-            Header("CORE DUEL", "LOCAL PLAY");
+            Header("CORE DUEL", "DUEL TERMINAL");
 
-            var rail = Box(content, "Navigation", .034f, .123f, .325f, .897f);
-            var commands = new (string title, UnityEngine.Events.UnityAction open)[]
-            {
-                ("Free Battle", () => ShowFreeBattle()),
-                ("Training", () => ShowTraining()),
-                ("Ranked Match", ShowRanked),
-                ("Deck Builder", () => ShowCollection(true, playerFaction)),
-                ("Card Library", ShowLibrary),
-                ("Customization", () => ShowAppearance()),
-            };
-            Button initial = null;
-            for (var i = 0; i < commands.Length; i++)
-            {
-                var bottom = .825f - i * .15f;
-                var button = ButtonAt(rail, commands[i].title, 0, bottom, 1, bottom + .126f, commands[i].open);
-                if (i == 0)
-                {
-                    initial = button;
-                    Tint(button, new Color(.14f, .28f, .29f));
-                }
-                Line(button.transform, 0, .18f, .012f, .82f, i == 0 ? Teal : Muted);
-            }
-
-            var hero = Box(content, "Featured Spirit", .357f, .105f, .968f, .896f);
+            var hero = Box(content, "Featured Spirit", .035f, .238f, .515f, .895f);
             Surface(hero, 0, 0, 1, 1, new Color(.095f, .185f, .213f), Teal);
-            var profile = ProfileArt() ?? LoadTexture("Art-26RBS01-X03");
-            Picture(hero, profile, .08f, .075f, .94f, .965f);
-            Line(hero, .038f, .942f, .329f, .946f, Teal);
-            Line(hero, .67f, .057f, .962f, .061f, Teal);
-            Label(hero, "DUEL TERMINAL", 23, Ink, TextAnchor.MiddleLeft, .045f, .825f, .405f, .926f);
+            Picture(hero, ProfileArt() ?? Closeup("26RBS01-X03"), .105f, .014f, .996f, .996f);
             var emblem = Setting("Emblem", emblemNames.Length);
-            Label(hero, emblem == 0 ? "Varudigaiyā" : emblemNames[emblem], 22, Ink, TextAnchor.MiddleRight,
-                .49f, .068f, .951f, .139f);
+            Paint(hero, "Profile caption", .025f, .043f, .65f, .243f, new Color(.037f, .065f, .095f, .92f))
+                .raycastTarget = false;
+            Label(hero, emblem == 0 ? "Varudigaiyā" : emblemNames[emblem], 31, Ink, TextAnchor.MiddleLeft,
+                .06f, .108f, .65f, .238f);
+            Label(hero, emblem == 2 ? "CIRCUIT" : "EMBER", 16, Teal, TextAnchor.MiddleLeft,
+                .061f, .052f, .625f, .111f);
+
+            var initial = MenuTile("Free Battle", "Pick a rival and duel", .035f, .098f, .35f, .218f,
+                () => ShowFreeBattle(), true);
+            MenuTile("Training", "Practice the rules", .367f, .098f, .515f, .218f, () => ShowTraining());
+
+            MenuTile("Deck Builder", "Edit your four decks", .550f, .576f, .968f, .895f,
+                () => ShowCollection(true, playerFaction));
+            MenuTile("Card Library", "View and inspect cards", .550f, .345f, .748f, .554f, ShowLibrary);
+            MenuTile("Customization", "Sleeve, playmat and avatar", .768f, .345f, .968f, .554f,
+                () => ShowAppearance());
+            MenuTile("Ranked Match", "Requires a server", .550f, .098f, .968f, .322f, ShowRanked);
 
             Footer("Back to MDPro3", Close);
             Focus(initial);
+        }
+
+        private Button MenuTile(string title, string detail, float left, float bottom, float right, float top,
+            UnityEngine.Events.UnityAction open, bool primary = false)
+        {
+            var box = Box(content, title, left, bottom, right, top);
+            var button = MakeButton(box, "", open);
+            Tint(button, primary ? new Color(.15f, .32f, .29f) : Panel);
+            Line(box, .032f, .15f, .049f, .85f, primary ? Gold : Teal);
+            Label(box, title, 32, Ink, TextAnchor.MiddleLeft, .075f, .407f, .96f, .92f);
+            Label(box, detail, 17, Muted, TextAnchor.MiddleLeft, .078f, .091f, .96f, .41f);
+            return button;
         }
 
         private void ShowFreeBattle(int focusRival = -1)
@@ -115,10 +115,10 @@ namespace MDPro3.CoreDuel
         {
             return faction switch
             {
-                Faction.Ember => LoadTexture("Art-26RBS01-X03"),
-                Faction.Echo => LoadTexture("Face-26RBS03-X05"),
-                Faction.Tide => LoadTexture("Face-26RBS03-091"),
-                _ => LoadTexture("Art-26RCB01-X07"),
+                Faction.Ember => Closeup("26RBS01-X03"),
+                Faction.Echo => Illustration("26RBS03-X05"),
+                Faction.Tide => Illustration("26RBS03-097"),
+                _ => Closeup("26RCB01-X07"),
             };
         }
 
@@ -221,7 +221,7 @@ namespace MDPro3.CoreDuel
             else
             {
                 Surface(box, .061f, .135f, .939f, .937f, Panel, Teal);
-                var texture = index == 0 ? null : LoadTexture(index == 1 ? "Art-26RBS01-X03" : "Art-26RCB01-X07");
+                var texture = index == 0 ? null : Closeup(index == 1 ? "26RBS01-X03" : "26RCB01-X07");
                 Picture(box, texture, .091f, .185f, .909f, .918f);
                 if (texture == null)
                     Label(box, playerFaction.ToString(), 31, Accent(playerFaction), TextAnchor.MiddleCenter,

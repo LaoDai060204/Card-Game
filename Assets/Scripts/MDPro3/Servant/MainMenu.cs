@@ -55,8 +55,8 @@ namespace MDPro3.Servant
 
             EnsureButtonsWidth();
             Program.instance.ReadParams();
-            if(!Program.exitOnReturn)
-                VersionIntroduction.Show();
+            if (!Program.exitOnReturn)
+                CoreDuel.CoreDuelScreen.Open(VersionIntroduction.Show);
         }
 
         protected override void ApplyShowArrangement(int preDepth)
