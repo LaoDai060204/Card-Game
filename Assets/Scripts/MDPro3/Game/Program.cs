@@ -145,6 +145,7 @@ namespace MDPro3
             _ = OnlineService.InitializeAsync();
 
             InitializeAllManagers();
+            _ = MaterialLoader.LoadCardMaterials();
             InitializeAllServants();
         }
 

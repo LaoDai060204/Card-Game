@@ -24,7 +24,7 @@ namespace MDPro3.CoreDuel
             var bounds = GetPixelAdjustedRect();
             var shade = Color.Lerp(baseTone, Color.black, .55f);
             Quad(mesh, bounds.xMin, bounds.yMin, bounds.xMax, bounds.yMax, shade, baseTone);
-            var band = Color.Lerp(baseTone, highlight, field ? .07f : .16f);
+            var band = Color.Lerp(baseTone, highlight, field ? .07f : .13f);
             for (var index = 0; index < 6; index++)
             {
                 var x = bounds.width * (.14f + .15f * index);
@@ -37,21 +37,41 @@ namespace MDPro3.CoreDuel
             }
 
             var line = Color.Lerp(baseTone, highlight, .32f);
-            var faint = Color.Lerp(baseTone, highlight, .10f);
-            for (var y = 1; y < 12; y++)
-            {
-                var height = bounds.yMin + bounds.height * y / 12f;
-                Quad(mesh, bounds.xMin, height, bounds.xMax, height + 1, faint, faint);
-            }
-
-            var middle = bounds.center.y;
-            Quad(mesh, bounds.xMin, middle, bounds.xMax, middle + (field ? 2 : 1), shade, line);
             if (field)
             {
-                var x = bounds.center.x;
-                var radius = bounds.height * .074f;
-                Polygon(mesh, new Vector2(x - radius, middle), new Vector2(x, middle - radius),
-                    new Vector2(x + radius, middle), new Vector2(x, middle + radius), shade, line);
+                var center = bounds.center;
+                Quad(mesh, bounds.xMin, center.y - 1, bounds.xMax, center.y + 1, shade, line);
+                Ring(mesh, center, bounds.height * .26f, line);
+                Ring(mesh, center, bounds.height * .22f, band);
+                Ring(mesh, center, bounds.height * .168f, line);
+            }
+            else
+            {
+                var width = bounds.width * .21f;
+                Quad(mesh, bounds.xMin, bounds.yMax - 2, bounds.xMin + width, bounds.yMax, highlight, line);
+                Quad(mesh, bounds.xMax - width, bounds.yMin, bounds.xMax, bounds.yMin + 2, line, shade);
+            }
+        }
+
+        private static void Ring(VertexHelper mesh, Vector2 center, float radius, Color color)
+        {
+            const int segments = 20;
+            const float step = 2 * Mathf.PI / segments;
+            for (var i = 0; i < segments; i++)
+            {
+                if ((i + 1) % 5 == 0)
+                    continue;
+                var angleA = i * step;
+                var angleB = (i + 1) * step;
+                var xA = Mathf.Cos(angleA);
+                var yA = Mathf.Sin(angleA);
+                var xB = Mathf.Cos(angleB);
+                var yB = Mathf.Sin(angleB);
+                var inner = Mathf.Max(0, radius - 1.6f);
+                Polygon(mesh, new Vector2(center.x + inner * xA, center.y + inner * yA),
+                    new Vector2(center.x + radius * xA, center.y + radius * yA),
+                    new Vector2(center.x + radius * xB, center.y + radius * yB),
+                    new Vector2(center.x + inner * xB, center.y + inner * yB), color, color);
             }
         }
 

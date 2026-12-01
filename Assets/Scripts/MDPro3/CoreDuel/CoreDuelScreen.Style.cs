@@ -1,4 +1,4 @@
-using MDPro3.IO;
+using System.IO;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -21,8 +21,9 @@ namespace MDPro3.CoreDuel
             new(.147f, .072f, .076f),
         };
 
-        private enum ScreenPage { Hub, FreeBattle, Training, Ranked, Builder, Library, Gallery, Appearance, DeckSummary, Battle }
+        private enum ScreenPage { Hub, FreeBattle, Story, Ranked, Builder, Shop, Library, Gallery, Appearance, DeckSummary, Battle }
         private ScreenPage page;
+        private string runtimeRoot;
         private Vector2 viewportSize;
         private Rect viewportSafeArea;
         private RectTransform cardZoom;
@@ -56,18 +57,22 @@ namespace MDPro3.CoreDuel
             page = destination;
             Clear(content);
             Surface(content, 0, 0, 1, 1, Back, Teal);
-            Line(content, .03f, .924f, .97f, .926f, Color.Lerp(Back, Teal, .52f));
-            Line(content, .03f, .064f, .97f, .066f, Color.Lerp(Back, Teal, .36f));
+            Line(content, .034f, .906f, .966f, .908f, Color.Lerp(Back, Teal, .52f));
+            Line(content, .034f, .073f, .966f, .074f, Color.Lerp(Back, Teal, .36f));
         }
 
         private void Header(string heading, string caption)
         {
-            Label(content, heading, 39, Ink, TextAnchor.MiddleLeft, .036f, .932f, .67f, .991f);
-            Label(content, caption, 17, Muted, TextAnchor.MiddleRight, .45f, .934f, .962f, .99f);
+            Paint(content, "Title band", .034f, .913f, .966f, .991f, new Color(.025f, .06f, .08f, .96f))
+                .raycastTarget = false;
+            Line(content, .034f, .913f, .107f, .918f, Gold);
+            var title = Label(content, heading, 40, Ink, TextAnchor.MiddleLeft, .05f, .918f, .68f, .988f);
+            title.fontStyle = FontStyle.Bold;
+            Label(content, caption, 17, Teal, TextAnchor.MiddleRight, .45f, .918f, .948f, .984f);
         }
 
         private Button Footer(string title, UnityEngine.Events.UnityAction action) =>
-            ButtonAt(content, title, .031f, .011f, .191f, .057f, action);
+            ButtonAt(content, title, .034f, .019f, .188f, .063f, action);
 
         private static void Surface(Transform parent, float left, float bottom, float right, float top,
             Color color, Color accent, bool field = false)
@@ -104,19 +109,29 @@ namespace MDPro3.CoreDuel
         {
             if (string.IsNullOrEmpty(code))
                 return null;
-            // Use the same loose file and expansion archive index as the rest of the project.
-            var path = folder + code + extension;
+            var path = Path.Combine(runtimeRoot, folder, code + extension);
             if (!art.TryGetValue(path, out var texture))
             {
-                var bytes = FileManager.GetFile(path);
-                if (bytes != null)
+                try
                 {
-                    texture = new Texture2D(2, 2);
-                    if (!texture.LoadImage(bytes, true))
+                    if (File.Exists(path))
                     {
-                        Destroy(texture);
-                        texture = null;
+                        var bytes = File.ReadAllBytes(path);
+                        texture = new Texture2D(2, 2);
+                        if (!texture.LoadImage(bytes, true))
+                        {
+                            Destroy(texture);
+                            texture = null;
+                        }
                     }
+                }
+                catch (IOException error)
+                {
+                    Debug.LogWarning($"Could not read card art at {path}: {error.Message}");
+                }
+                catch (System.UnauthorizedAccessException error)
+                {
+                    Debug.LogWarning($"Could not read card art at {path}: {error.Message}");
                 }
                 art.Add(path, texture);
             }
@@ -194,13 +209,8 @@ namespace MDPro3.CoreDuel
         {
             if (card == null || cardZoom != null || cutIn.Playing)
                 return;
-            zoomReturnFocus = EventSystem.current == null ? null : EventSystem.current.currentSelectedGameObject;
-            controls.blocksRaycasts = controls.interactable = false;
-            cardZoom = Paint(transform, "Card inspection overlay", 0, 0, 1, 1,
-                new Color(.018f, .029f, .047f, .91f)).rectTransform;
-            zoomFrame = Box(cardZoom, "Card inspection viewport", content.anchorMin.x, content.anchorMin.y,
-                content.anchorMax.x, content.anchorMax.y);
-            var poster = Box(zoomFrame, "Card inspection", .17f, .084f, .83f, .91f);
+            var overlay = OpenDialog("Card inspection overlay");
+            var poster = Box(overlay, "Card inspection", .17f, .084f, .83f, .91f);
             Surface(poster, 0, 0, 1, 1, Panel, Accent(card.Faction));
             var preview = Preview(card);
             Picture(poster, preview, .02f, .045f, .495f, .965f);
@@ -218,10 +228,42 @@ namespace MDPro3.CoreDuel
                 : "";
             Label(poster, $"CORE DUEL\n{power}{card.Rules}", 24, Muted, TextAnchor.UpperLeft,
                 .517f, .252f, .94f, .57f);
-            Focus(ButtonAt(poster, "Close", .68f, .069f, .936f, .176f, CloseCardZoom));
+            Focus(ButtonAt(poster, "Close", .68f, .069f, .936f, .176f, CloseDialog));
         }
 
-        private void CloseCardZoom()
+        private RectTransform OpenDialog(string name)
+        {
+            zoomReturnFocus = EventSystem.current == null ? null : EventSystem.current.currentSelectedGameObject;
+            controls.blocksRaycasts = controls.interactable = false;
+            cardZoom = Paint(transform, name, 0, 0, 1, 1, new Color(.018f, .029f, .047f, .91f)).rectTransform;
+            zoomFrame = Box(cardZoom, "Dialog viewport", content.anchorMin.x, content.anchorMin.y,
+                content.anchorMax.x, content.anchorMax.y);
+            return zoomFrame;
+        }
+
+        private void ShowQuitDialog()
+        {
+            if (cardZoom != null)
+                return;
+            var overlay = OpenDialog("Exit game");
+            var panel = Box(overlay, "Confirm exit", .32f, .33f, .68f, .65f);
+            Surface(panel, 0, 0, 1, 1, Panel, Teal);
+            Label(panel, "Exit Core Duel?", 34, Ink, TextAnchor.MiddleCenter, .09f, .46f, .91f, .88f);
+            var stay = ButtonAt(panel, "Stay", .10f, .15f, .46f, .38f, CloseDialog);
+            ButtonAt(panel, "Exit", .54f, .15f, .90f, .38f, Quit);
+            Focus(stay);
+        }
+
+        private static void Quit()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
+        private void CloseDialog()
         {
             cardZoom.gameObject.SetActive(false);
             Destroy(cardZoom.gameObject);

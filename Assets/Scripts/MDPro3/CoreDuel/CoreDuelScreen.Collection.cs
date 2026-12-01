@@ -38,7 +38,7 @@ namespace MDPro3.CoreDuel
                 if (initial == null)
                     initial = button;
             }
-            Footer("Duel Terminal", ShowHub);
+            Footer("Card Shop", ShowShop);
             Focus(initial);
         }
 
@@ -81,7 +81,9 @@ namespace MDPro3.CoreDuel
 
             ShowInspector(card);
             var draft = editing ? Draft(faction) : null;
-            Paint(content, "Collection shelf", .336f, editing ? .484f : .193f, .97f, .812f, Panel);
+            var shelfBottom = editing ? .484f : .193f;
+            Surface(content, .336f, shelfBottom, .97f, .812f, new Color(.052f, .142f, .167f), Teal);
+            Line(content, .336f, .81f, .97f, .814f, Teal);
             var upper = Box(content, "Collection cards", .344f, editing ? .511f : .242f,
                 .962f, editing ? .752f : .741f);
             Label(content, $"COLLECTION  /  {visible.Length} CARD TYPES", 18, Teal, TextAnchor.MiddleLeft,
@@ -143,7 +145,8 @@ namespace MDPro3.CoreDuel
             int selectedIndex, string restoreFocus, ref Button focus)
         {
             var total = draft.Sum();
-            Paint(content, "Deck shelf", .336f, .175f, .97f, .468f, Panel);
+            Surface(content, .336f, .175f, .97f, .468f, Panel, Gold);
+            Line(content, .336f, .468f, .97f, .472f, Gold);
             Label(content, $"DECK  /  {total} OF {DuelDecks.Size}", 19, total == DuelDecks.Size ? Teal : Gold,
                 TextAnchor.MiddleLeft, .346f, .42f, .736f, .471f);
             var lower = Row(content, "Deck cards", .344f, .193f, .961f, .417f);

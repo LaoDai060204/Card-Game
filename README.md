@@ -1,3 +1,9 @@
+# Core Duel
+
+Open this project in Unity 6000.0.24f1, then open `Assets/Scenes/Boot.unity` and press Play. The terminal opens Story Mode, Free Battle, the Deck Builder, Card Shop and customization. Ranked Match displays availability.
+
+Card faces live in `Picture/OverFrame`, illustrations in `Picture/Art`, and transparent character images in `Picture/Closeup`. Each filename uses the printed card code. Windows and Linux builds copy these files alongside the executable.
+
 ## MDPro3
 
 A new version of YGOPro in Unity with MasterDuel Assets.

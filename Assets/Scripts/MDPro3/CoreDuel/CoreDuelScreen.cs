@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace MDPro3.CoreDuel
@@ -13,17 +14,13 @@ namespace MDPro3.CoreDuel
         private static readonly Color Muted = new(0.65f, 0.73f, 0.81f);
         private static readonly Color Gold = new(0.94f, 0.71f, 0.40f);
         private static readonly Faction[] factions = { Faction.Ember, Faction.Echo, Faction.Tide, Faction.Circuit };
-        private static CoreDuelScreen instance;
-
-        public static bool IsOpen => instance != null;
-
         private readonly Dictionary<string, Texture2D> art = new();
         private readonly Dictionary<int, Button> cardButtons = new();
-        private System.Action onClose;
+        [SerializeField] private RectTransform content;
+        [SerializeField] private CanvasGroup controls;
+        [SerializeField] private Texture2D homeBackdrop;
+        [SerializeField] private Texture2D storyBackdrop;
         private Font font;
-        private RectTransform content;
-        private CanvasGroup controls;
-        private GameObject savedSelection;
         private Faction playerFaction = Faction.Ember;
         private Faction rivalFaction = Faction.Circuit;
         private Button[] playerChoices;
@@ -58,35 +55,15 @@ namespace MDPro3.CoreDuel
         private DuelPiece inspected;
         private CoreDuelCutIn cutIn;
         private float nextBotAction;
+        private bool matchResultRecorded;
 
-        public static void Open(System.Action closed = null)
+        private void Start()
         {
-            if (IsOpen)
-                return;
-            var root = new GameObject("Core Duel", typeof(RectTransform), typeof(Canvas),
-                typeof(CanvasScaler), typeof(GraphicRaycaster));
-            instance = root.AddComponent<CoreDuelScreen>();
-            instance.onClose = closed;
-            instance.Initialize();
-        }
-
-        private void Initialize()
-        {
-            if (EventSystem.current != null)
-                savedSelection = EventSystem.current.currentSelectedGameObject;
-            var canvas = GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 32000;
-            var scaler = GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1600, 900);
-            scaler.matchWidthOrHeight = .5f;
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-
-            Paint(transform, "Viewport", 0, 0, 1, 1, Back);
-            content = Box(transform, "Content", 0, 0, 1, 1);
-            controls = content.gameObject.AddComponent<CanvasGroup>();
-            content.gameObject.AddComponent<Image>().color = Back;
+            runtimeRoot = System.IO.Path.GetDirectoryName(Application.dataPath);
+            var margin = Paint(transform, "Viewport", 0, 0, 1, 1, Back);
+            margin.raycastTarget = false;
+            margin.transform.SetAsFirstSibling();
             FitContent();
             cutIn = new CoreDuelCutIn(this, transform);
             ShowHub();
@@ -95,7 +72,8 @@ namespace MDPro3.CoreDuel
         private void Update()
         {
             FitContent();
-            if (UserInput.WasCancelPressed)
+            if (Keyboard.current?.escapeKey.wasPressedThisFrame == true
+                || Gamepad.current?.buttonEast.wasPressedThisFrame == true)
             {
                 HandleBack();
                 return;
@@ -114,26 +92,19 @@ namespace MDPro3.CoreDuel
             if (cutIn.Playing)
                 cutIn.Skip();
             else if (cardZoom != null)
-                CloseCardZoom();
+                CloseDialog();
             else if (match != null)
                 LeaveBattle();
             else if (page == ScreenPage.Hub)
-                Close();
+                ShowQuitDialog();
             else if (page == ScreenPage.DeckSummary)
                 ReturnToBuilder();
             else if (page == ScreenPage.Gallery)
                 ShowLibrary();
+            else if (page == ScreenPage.Library)
+                ShowShop();
             else
                 ShowHub();
-        }
-
-        private void Close()
-        {
-            if (EventSystem.current != null && savedSelection != null && savedSelection.activeInHierarchy)
-                EventSystem.current.SetSelectedGameObject(savedSelection);
-            gameObject.SetActive(false);
-            Destroy(gameObject);
-            onClose?.Invoke();
         }
 
         private void OnDestroy()
@@ -144,8 +115,6 @@ namespace MDPro3.CoreDuel
             foreach (var texture in art.Values)
                 if (texture != null)
                     Destroy(texture);
-            if (instance == this)
-                instance = null;
         }
 
         private Button[] DeckChoices(float bottom)
@@ -176,14 +145,15 @@ namespace MDPro3.CoreDuel
         private void StartMatch()
         {
             returnFromMatch = page;
-            var opponent = page == ScreenPage.Training ? (Faction)lesson : rivalFaction;
+            var opponent = page == ScreenPage.Story ? storyOpponents[chapter] : rivalFaction;
             match = new CoreDuelMatch(playerFaction, opponent, System.Environment.TickCount, SavedDeck(playerFaction));
             match.UnitDeployed += OnSummon;
+            matchResultRecorded = false;
             inspected = null;
             OpenPage(ScreenPage.Battle);
             Label(content, "BATTLEFIELD", 31, Teal, TextAnchor.MiddleLeft, .032f, .934f, .282f, .99f);
             turnText = Label(content, "", 26, Ink, TextAnchor.MiddleCenter, .314f, .933f, .735f, .991f);
-            Label(content, returnFromMatch == ScreenPage.Training ? "TRAINING" : "FREE BATTLE", 17, Muted,
+            Label(content, returnFromMatch == ScreenPage.Story ? "STORY BATTLE" : "FREE BATTLE", 17, Muted,
                 TextAnchor.MiddleRight, .778f, .933f, .968f, .991f);
 
             Surface(content, .178f, .258f, .771f, .854f, mats[Setting("Mat", matNames.Length)], Teal, true);
@@ -245,6 +215,7 @@ namespace MDPro3.CoreDuel
         {
             if (match == null)
                 return;
+            RecordMatchResult();
             var yourTurn = match.Active == 0 && match.Phase != DuelPhase.Finished;
             var own = match.Sides[0];
             var foe = match.Sides[1];
@@ -265,12 +236,14 @@ namespace MDPro3.CoreDuel
             status.text = match.CanAttack(0, selected)
                 ? (match.CanTarget(0, null) ? "Choose a rival Unit or strike Life." : "Choose a ready rival Guard.")
                 : match.LastAction;
+            if (match.Phase == DuelPhase.Finished && match.Winner == 0)
+                status.text += $"  +{DuelReward} BC";
             advanceText.text = match.Phase switch
             {
                 DuelPhase.Deploy => "Battle",
                 DuelPhase.Battle => "Reinforce",
                 DuelPhase.Reinforce => "End turn",
-                _ => "Choose decks",
+                _ => returnFromMatch == ScreenPage.Story ? "Story chapters" : "Choose decks",
             };
             advance.interactable = yourTurn || match.Phase == DuelPhase.Finished;
 

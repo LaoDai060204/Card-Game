@@ -33,7 +33,7 @@ namespace MDPro3.Servant
 
         public override void OnExit()
         {
-            if (Program.exitOnReturn || CoreDuel.CoreDuelScreen.IsOpen)
+            if (Program.exitOnReturn)
                 return;
 
             List<string> selections = new()
@@ -55,8 +55,8 @@ namespace MDPro3.Servant
 
             EnsureButtonsWidth();
             Program.instance.ReadParams();
-            if (!Program.exitOnReturn)
-                CoreDuel.CoreDuelScreen.Open(VersionIntroduction.Show);
+            if(!Program.exitOnReturn)
+                VersionIntroduction.Show();
         }
 
         protected override void ApplyShowArrangement(int preDepth)
@@ -75,7 +75,7 @@ namespace MDPro3.Servant
 
         public override void PerFrameFunction()
         {
-            if (!CoreDuel.CoreDuelScreen.IsOpen && NeedResponseInput())
+            if (NeedResponseInput())
             {
                 if (UserInput.WasCancelPressed)
                     OnReturn();
@@ -97,8 +97,6 @@ namespace MDPro3.Servant
 
         public override void Select(bool forced = false)
         {
-            if (CoreDuel.CoreDuelScreen.IsOpen)
-                return;
             if (!forced && !UserInput.NeedDefaultSelect())
                 return;
 

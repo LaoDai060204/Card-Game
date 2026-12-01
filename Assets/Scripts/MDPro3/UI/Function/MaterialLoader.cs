@@ -38,7 +38,6 @@ namespace MDPro3
 
         private readonly static Dictionary<int, Texture2D> cachedOverFrameMasks = new();
 
-        [RuntimeInitializeOnLoadMethod]
         public static async UniTask LoadCardMaterials()
         {
             await UniTask.WaitUntil(() => TextureManager.loaded && TextureManager.container != null);

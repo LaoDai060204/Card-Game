@@ -13,59 +13,76 @@ namespace MDPro3.CoreDuel
             "Draw extra cards to maintain a steady supply of Units.",
         };
 
-        private static readonly string[] lessons = { "Deploy a Unit", "Deal with a Guard", "Control your Core" };
-        private static readonly string[] lessonText =
+        private static readonly string[] chapterNames = { "The first signal", "The night watch", "Across the floodgate" };
+        private static readonly Faction[] storyOpponents = { Faction.Ember, Faction.Echo, Faction.Tide };
+        private static readonly string[] chapterText =
         {
-            "In Deploy, select a card in your hand. A Unit needs its cost plus one Core to enter. New Units become Ready at the start of your next turn.",
-            "Enter Battle and choose a Ready Unit. While a rival Guard is Ready, challenge a Guard before striking Life. Compare BP to resolve combat.",
-            "Add a second Core to rank up a Unit. Return the second Core or recycle a card in Deploy or Reinforce if you need that Core for a different play.",
+            "The Harbour Academy opens its gates. Win your first duel by deploying Units and bringing your rival’s Life to zero.",
+            "Challenge the night watch at the academy bridge. A ready Guard protects your rival’s Life until you defeat or exhaust it.",
+            "Win at the floodgate to finish the story. Add a second Core to your strongest Unit to raise its BP before battle.",
         };
 
-        private int lesson;
+        private int chapter;
         private int appearanceTab;
         private ScreenPage returnFromMatch;
 
         private void ShowHub()
         {
             OpenPage(ScreenPage.Hub);
-            Header("CORE DUEL", "DUEL TERMINAL");
-
-            var hero = Box(content, "Featured Spirit", .035f, .238f, .515f, .895f);
-            Surface(hero, 0, 0, 1, 1, new Color(.095f, .185f, .213f), Teal);
-            Picture(hero, ProfileArt() ?? Closeup("26RBS01-X03"), .105f, .014f, .996f, .996f);
-            var emblem = Setting("Emblem", emblemNames.Length);
-            Paint(hero, "Profile caption", .025f, .043f, .65f, .243f, new Color(.037f, .065f, .095f, .92f))
+            Backdrop(content, homeBackdrop, .034f, .088f, .966f, .904f);
+            Header("CORE DUEL", $"{Credits:N0} BC");
+            var right = Box(content, "Mode navigation", .536f, .105f, .949f, .889f);
+            Paint(right, "Navigation surface", 0, 0, 1, 1, new Color(.027f, .063f, .084f, .94f))
                 .raycastTarget = false;
-            Label(hero, emblem == 0 ? "Varudigaiyā" : emblemNames[emblem], 31, Ink, TextAnchor.MiddleLeft,
-                .06f, .108f, .65f, .238f);
-            Label(hero, emblem == 2 ? "CIRCUIT" : "EMBER", 16, Teal, TextAnchor.MiddleLeft,
-                .061f, .052f, .625f, .111f);
-
-            var initial = MenuTile("Free Battle", "Pick a rival and duel", .035f, .098f, .35f, .218f,
-                () => ShowFreeBattle(), true);
-            MenuTile("Training", "Practice the rules", .367f, .098f, .515f, .218f, () => ShowTraining());
-
-            MenuTile("Deck Builder", "Edit your four decks", .550f, .576f, .968f, .895f,
+            Line(right, 0, .037f, .005f, .963f, Teal);
+            var initial = MenuTile(right, "Story Mode", $"{CompletedChapters} / {chapterNames.Length} chapters cleared",
+                .049f, .758f, .951f, .946f, () => ShowStory(), true);
+            MenuTile(right, "Free Battle", "Play against the CPU", .049f, .543f, .951f, .723f,
+                () => ShowFreeBattle());
+            MenuTile(right, "Ranked Match", "Offline", .049f, .354f, .951f, .51f, ShowRanked);
+            MenuTile(right, "Deck Builder", playerFaction.ToString(), .049f, .19f, .483f, .322f,
                 () => ShowCollection(true, playerFaction));
-            MenuTile("Card Library", "View and inspect cards", .550f, .345f, .748f, .554f, ShowLibrary);
-            MenuTile("Customization", "Sleeve, playmat and avatar", .768f, .345f, .968f, .554f,
+            MenuTile(right, "Card Shop", "Boosters", .517f, .19f, .951f, .322f, ShowShop);
+            MenuTile(right, "Customization", "Sleeve, playmat and avatar", .049f, .039f, .951f, .162f,
                 () => ShowAppearance());
-            MenuTile("Ranked Match", "Requires a server", .550f, .098f, .968f, .322f, ShowRanked);
-
-            Footer("Back to MDPro3", Close);
+            var profile = Box(content, "Duel profile", .049f, .103f, .421f, .239f);
+            Paint(profile, "Profile surface", 0, 0, 1, 1, new Color(.028f, .063f, .084f, .91f))
+                .raycastTarget = false;
+            Picture(profile, ProfileArt() ?? Closeup("26RBS01-X03"), .026f, .037f, .224f, .968f);
+            var identity = Label(profile, playerFaction + " deck", 25, Ink, TextAnchor.MiddleLeft,
+                .255f, .48f, .959f, .983f);
+            identity.fontStyle = FontStyle.Bold;
+            Label(profile, $"{DuelDecks.Size} cards  /  {emblemNames[Setting("Emblem", emblemNames.Length)]}", 16, Teal,
+                TextAnchor.MiddleLeft, .255f, .10f, .959f, .48f);
+            Footer("Quit game", ShowQuitDialog);
             Focus(initial);
         }
 
-        private Button MenuTile(string title, string detail, float left, float bottom, float right, float top,
-            UnityEngine.Events.UnityAction open, bool primary = false)
+        private Button MenuTile(Transform parent, string title, string detail, float left, float bottom,
+            float right, float top, UnityEngine.Events.UnityAction open, bool primary = false)
         {
-            var box = Box(content, title, left, bottom, right, top);
+            var box = Box(parent, title, left, bottom, right, top);
             var button = MakeButton(box, "", open);
-            Tint(button, primary ? new Color(.15f, .32f, .29f) : Panel);
+            Tint(button, primary ? new Color(.28f, .21f, .115f) : new Color(.051f, .116f, .146f));
             Line(box, .032f, .15f, .049f, .85f, primary ? Gold : Teal);
-            Label(box, title, 32, Ink, TextAnchor.MiddleLeft, .075f, .407f, .96f, .92f);
-            Label(box, detail, 17, Muted, TextAnchor.MiddleLeft, .078f, .091f, .96f, .41f);
+            var name = Label(box, title, 33, Ink, TextAnchor.MiddleLeft, .075f, .407f, .96f, .92f);
+            name.fontStyle = FontStyle.Bold;
+            Label(box, detail, 16, primary ? Gold : Muted, TextAnchor.MiddleLeft, .078f, .091f, .96f, .41f);
             return button;
+        }
+
+        private static void Backdrop(Transform parent, Texture texture, float left, float bottom, float right, float top)
+        {
+            if (texture == null)
+                return;
+            var panel = Box(parent, "Scene illustration", left, bottom, right, top).gameObject.AddComponent<RawImage>();
+            panel.texture = texture;
+            panel.raycastTarget = false;
+            var frameRatio = (right - left) * 16f / ((top - bottom) * 9f);
+            var imageRatio = (float)texture.width / texture.height;
+            var width = Mathf.Min(1, frameRatio / imageRatio);
+            var height = Mathf.Min(1, imageRatio / frameRatio);
+            panel.uvRect = new Rect((1 - width) / 2, (1 - height) / 2, width, height);
         }
 
         private void ShowFreeBattle(int focusRival = -1)
@@ -122,46 +139,56 @@ namespace MDPro3.CoreDuel
             };
         }
 
-        private void ShowTraining(int focusLesson = -1)
+        private int CompletedChapters => Setting("StoryCompleted", chapterNames.Length + 1);
+
+        private void ShowStory(int focusChapter = -1)
         {
-            OpenPage(ScreenPage.Training);
-            Header("TRAINING", "PRACTICE DUELS");
-            Button last = null;
-            for (var i = 0; i < lessons.Length; i++)
+            OpenPage(ScreenPage.Story);
+            var completed = CompletedChapters;
+            Header("STORY MODE", "HARBOUR ACADEMY");
+            Backdrop(content, storyBackdrop, .355f, .287f, .966f, .893f);
+            Line(content, .355f, .889f, .966f, .894f, Teal);
+            Button focused = null;
+            for (var i = 0; i < chapterNames.Length; i++)
             {
-                var chapter = i;
-                var bottom = .687f - i * .165f;
-                var button = ButtonAt(content, lessons[i], .04f, bottom, .365f, bottom + .119f, () =>
+                var selection = i;
+                var bottom = .714f - i * .199f;
+                var detail = i < completed ? "Cleared" : (i == completed ? "Available" : "Locked");
+                var button = MenuTile(content, chapterNames[i], detail, .035f, bottom, .331f, bottom + .155f, () =>
                 {
-                    lesson = chapter;
-                    ShowTraining(chapter);
-                });
-                Tint(button, chapter == lesson ? new Color(.14f, .28f, .29f) : Panel);
-                if (i == focusLesson)
-                    last = button;
+                    chapter = selection;
+                    ShowStory(selection);
+                }, i == chapter);
+                button.interactable = i <= completed;
+                if (i == focusChapter)
+                    focused = button;
             }
-            var panel = Box(content, "Lesson", .401f, .104f, .964f, .883f);
-            Surface(panel, 0, 0, 1, 1, Panel, Teal);
-            Picture(panel, FeatureArt((Faction)lesson), .48f, .173f, .95f, .972f);
-            Label(panel, lessons[lesson], 32, Ink, TextAnchor.MiddleLeft, .045f, .77f, .49f, .946f);
-            Label(panel, lessonText[lesson], 23, Ink, TextAnchor.UpperLeft, .045f, .25f, .48f, .72f);
-            var practice = ButtonAt(panel, "Start practice", .55f, .037f, .956f, .156f, StartMatch);
-            Tint(practice, new Color(.15f, .35f, .33f));
+            var panel = Box(content, "Chapter briefing", .355f, .093f, .966f, .279f);
+            Paint(panel, "Briefing surface", 0, 0, 1, 1, Panel).raycastTarget = false;
+            Label(panel, chapterNames[chapter], 26, Ink, TextAnchor.MiddleLeft, .037f, .62f, .634f, .94f);
+            Label(panel, chapterText[chapter], 19, Muted, TextAnchor.UpperLeft, .037f, .08f, .667f, .61f);
+            var playChapter = ButtonAt(panel, "Start chapter", .704f, .16f, .968f, .66f, StartMatch);
+            Tint(playChapter, new Color(.36f, .248f, .103f));
             Footer("Duel Terminal", ShowHub);
-            Focus(last ?? practice);
+            Focus(focused ?? playChapter);
         }
 
         private void ShowRanked()
         {
             OpenPage(ScreenPage.Ranked);
-            Header("RANKED MATCH", "NETWORK STATUS");
-            var card = Box(content, "Ranked availability", .166f, .198f, .834f, .818f);
-            Surface(card, 0, 0, 1, 1, Panel, Teal);
-            Picture(card, ProfileArt() ?? FeatureArt(playerFaction), .025f, .05f, .419f, .959f);
-            Label(card, "Offline build", 43, Ink, TextAnchor.MiddleLeft, .43f, .604f, .953f, .851f);
-            Label(card, "Ranked matchmaking requires a server. You can play a full match against an offline rival.",
-                22, Muted, TextAnchor.UpperLeft, .43f, .322f, .953f, .58f);
-            var local = ButtonAt(card, "Free Battle", .43f, .125f, .932f, .27f, () => ShowFreeBattle());
+            Header("RANKED MATCH", "OFFLINE");
+            var player = Box(content, "Local profile", .035f, .162f, .418f, .89f);
+            Surface(player, 0, 0, 1, 1, Color.Lerp(Panel, Accent(playerFaction), .29f), Teal);
+            Picture(player, ProfileArt() ?? FeatureArt(playerFaction), .04f, .24f, .96f, .96f);
+            Label(player, "YOUR PROFILE", 28, Ink, TextAnchor.MiddleLeft, .07f, .115f, .95f, .231f);
+            Label(player, $"{playerFaction} deck  /  Unranked", 19, Teal, TextAnchor.MiddleLeft,
+                .07f, .05f, .95f, .12f);
+            var rival = Box(content, "Ranked availability", .45f, .162f, .966f, .89f);
+            Surface(rival, 0, 0, 1, 1, Panel, Gold);
+            Label(rival, "Matchmaking offline", 39, Ink, TextAnchor.MiddleLeft, .07f, .637f, .94f, .861f);
+            Label(rival, "Ranked matches require a matchmaking server.", 22, Muted, TextAnchor.UpperLeft,
+                .07f, .429f, .94f, .618f);
+            var local = ButtonAt(rival, "Free Battle", .07f, .12f, .475f, .26f, () => ShowFreeBattle());
             Footer("Duel Terminal", ShowHub);
             Focus(local);
         }
@@ -235,8 +262,8 @@ namespace MDPro3.CoreDuel
                 match.UnitDeployed -= OnSummon;
             match = null;
             selected = null;
-            if (returnFromMatch == ScreenPage.Training)
-                ShowTraining();
+            if (returnFromMatch == ScreenPage.Story)
+                ShowStory();
             else
                 ShowFreeBattle();
         }
