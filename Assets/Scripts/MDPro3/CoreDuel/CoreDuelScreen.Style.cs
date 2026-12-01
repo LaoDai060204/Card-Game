@@ -55,6 +55,7 @@ namespace MDPro3.CoreDuel
         private void OpenPage(ScreenPage destination)
         {
             page = destination;
+            heroMotion = null;
             Clear(content);
             Surface(content, 0, 0, 1, 1, Back, Teal);
             Line(content, .034f, .906f, .966f, .908f, Color.Lerp(Back, Teal, .52f));
@@ -104,6 +105,23 @@ namespace MDPro3.CoreDuel
         private Texture Closeup(string code) => CardPicture(Program.PATH_CLOSEUP, code, ".png");
 
         private Texture Preview(DuelCard card) => Face(card) ?? Closeup(card?.Code) ?? Illustration(card?.Code);
+
+        private static Texture2D DecodeArtwork(TextAsset artwork)
+        {
+            if (artwork == null)
+                return null;
+            var bytes = artwork.bytes;
+            if (bytes.Length == 0)
+                return null;
+
+            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            if (texture.LoadImage(bytes, true))
+                return texture;
+
+            Destroy(texture);
+            Debug.LogWarning($"Could not decode Core Duel artwork {artwork.name}.");
+            return null;
+        }
 
         private Texture CardPicture(string folder, string code, string extension)
         {

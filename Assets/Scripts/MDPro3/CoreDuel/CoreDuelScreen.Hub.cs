@@ -29,32 +29,70 @@ namespace MDPro3.CoreDuel
         private void ShowHub()
         {
             OpenPage(ScreenPage.Hub);
-            Backdrop(content, homeBackdrop, .034f, .088f, .966f, .904f);
-            Header("CORE DUEL", $"{Credits:N0} BC");
-            var right = Box(content, "Mode navigation", .536f, .105f, .949f, .889f);
-            Paint(right, "Navigation surface", 0, 0, 1, 1, new Color(.027f, .063f, .084f, .94f))
-                .raycastTarget = false;
-            Line(right, 0, .037f, .005f, .963f, Teal);
-            var initial = MenuTile(right, "Story Mode", $"{CompletedChapters} / {chapterNames.Length} chapters cleared",
-                .049f, .758f, .951f, .946f, () => ShowStory(), true);
-            MenuTile(right, "Free Battle", "Play against the CPU", .049f, .543f, .951f, .723f,
-                () => ShowFreeBattle());
-            MenuTile(right, "Ranked Match", "Offline", .049f, .354f, .951f, .51f, ShowRanked);
-            MenuTile(right, "Deck Builder", playerFaction.ToString(), .049f, .19f, .483f, .322f,
-                () => ShowCollection(true, playerFaction));
-            MenuTile(right, "Card Shop", "Boosters", .517f, .19f, .951f, .322f, ShowShop);
-            MenuTile(right, "Customization", "Sleeve, playmat and avatar", .049f, .039f, .951f, .162f,
-                () => ShowAppearance());
-            var profile = Box(content, "Duel profile", .049f, .103f, .421f, .239f);
-            Paint(profile, "Profile surface", 0, 0, 1, 1, new Color(.028f, .063f, .084f, .91f))
-                .raycastTarget = false;
-            Picture(profile, ProfileArt() ?? Closeup("26RBS01-X03"), .026f, .037f, .224f, .968f);
-            var identity = Label(profile, playerFaction + " deck", 25, Ink, TextAnchor.MiddleLeft,
-                .255f, .48f, .959f, .983f);
+            var stage = Box(content, "Animated arena background", 0, 0, 1, 1);
+            stage.gameObject.AddComponent<CoreDuelMenuStage>().raycastTarget = false;
+            if (duelist == null && terminalFallback != null)
+                Backdrop(content, terminalFallback, .014f, .069f, .576f, .883f);
+            else
+            {
+                heroMotion = Box(content, "Duelist portrait", .015f, .058f, .546f, .911f);
+                Picture(heroMotion, duelist ?? Closeup("26RBS01-X03"), 0, 0, 1, 1);
+            }
+            var particles = Box(content, "Animated foreground sparks", 0, 0, 1, 1)
+                .gameObject.AddComponent<CoreDuelMenuStage>();
+            particles.raycastTarget = false;
+            particles.SetForeground();
+
+            var profile = Box(content, "Player identity", .023f, .876f, .403f, .983f);
+            profile.gameObject.AddComponent<CoreDuelMenuPlate>().Style(Teal);
+            Picture(profile, ProfileArt() ?? Closeup("26RBS01-X03"), .04f, .13f, .185f, .865f);
+            var identity = Label(profile, "CORE DUEL", 40, Ink, TextAnchor.MiddleLeft,
+                .19f, .37f, .943f, .866f);
             identity.fontStyle = FontStyle.Bold;
-            Label(profile, $"{DuelDecks.Size} cards  /  {emblemNames[Setting("Emblem", emblemNames.Length)]}", 16, Teal,
-                TextAnchor.MiddleLeft, .255f, .10f, .959f, .48f);
-            Footer("Quit game", ShowQuitDialog);
+            Label(profile, $"{playerFaction.ToString().ToUpperInvariant()} DECK  /  {DuelDecks.Size} CARDS", 17, Teal,
+                TextAnchor.MiddleLeft, .194f, .134f, .943f, .418f);
+
+            var credits = Box(content, "Balance", .786f, .892f, .972f, .974f);
+            credits.gameObject.AddComponent<CoreDuelMenuPlate>().Style(Teal);
+            Label(credits, $"{Credits:N0} BC", 36, Ink, TextAnchor.MiddleCenter, .08f, .07f, .92f, .93f)
+                .fontStyle = FontStyle.Bold;
+
+            var rail = Box(content, "Mode navigation", .561f, .104f, .961f, .858f);
+            var actions = new (string title, string detail, Color accent, UnityEngine.Events.UnityAction open)[]
+            {
+                ("Story Mode", $"{CompletedChapters} / {chapterNames.Length} chapters", Teal, () => ShowStory()),
+                ("Free Battle", "CPU opponents", Teal, () => ShowFreeBattle()),
+                ("Ranked Match", "Offline", new Color(.72f, .61f, .96f), ShowRanked),
+                ("Deck Builder", playerFaction.ToString(), Teal, () => ShowCollection(true, playerFaction)),
+                ("Card Shop", "Boosters", new Color(.46f, .87f, .56f), ShowShop),
+                ("Customization", "Sleeve, playmat, avatar", new Color(.96f, .59f, .34f), () => ShowAppearance()),
+            };
+            Button initial = null;
+            for (var i = 0; i < actions.Length; i++)
+            {
+                var action = actions[i];
+                var bottom = .838f - i * .165f;
+                var box = Box(rail, action.title, 0, bottom, 1, bottom + .149f);
+                var plate = box.gameObject.AddComponent<CoreDuelMenuPlate>();
+                var button = box.gameObject.AddComponent<Button>();
+                button.transition = Selectable.Transition.None;
+                button.targetGraphic = plate;
+                button.onClick.AddListener(action.open);
+                plate.Style(action.accent, button);
+                Label(box, action.title.ToUpperInvariant(), 38, Ink, TextAnchor.MiddleLeft,
+                    .093f, .30f, .907f, .895f).fontStyle = FontStyle.Bold;
+                Label(box, action.detail, 17, action.accent, TextAnchor.MiddleRight,
+                    .093f, .101f, .908f, .336f);
+                if (i == 0)
+                    initial = button;
+            }
+
+            Paint(content, "Footer band", 0, 0, 1, .069f, new Color(.013f, .034f, .058f, .95f)).raycastTarget = false;
+            Line(content, 0, .069f, 1, .072f, MeshShape.Alpha(Teal, .68f));
+            Label(content, "ENTER   SELECT    /    ESC   BACK", 16, Muted, TextAnchor.MiddleLeft,
+                .032f, .007f, .48f, .062f);
+            var quit = ButtonAt(content, "Quit game", .831f, .012f, .967f, .059f, ShowQuitDialog);
+            Tint(quit, new Color(.031f, .137f, .176f));
             Focus(initial);
         }
 

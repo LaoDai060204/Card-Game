@@ -18,8 +18,13 @@ namespace MDPro3.CoreDuel
         private readonly Dictionary<int, Button> cardButtons = new();
         [SerializeField] private RectTransform content;
         [SerializeField] private CanvasGroup controls;
-        [SerializeField] private Texture2D homeBackdrop;
-        [SerializeField] private Texture2D storyBackdrop;
+        [SerializeField] private TextAsset duelistArtwork;
+        [SerializeField] private TextAsset terminalArtwork;
+        [SerializeField] private TextAsset chapterArtwork;
+        private Texture2D duelist;
+        private Texture2D terminalFallback;
+        private Texture2D storyBackdrop;
+        private RectTransform heroMotion;
         private Font font;
         private Faction playerFaction = Faction.Ember;
         private Faction rivalFaction = Faction.Circuit;
@@ -61,6 +66,10 @@ namespace MDPro3.CoreDuel
         {
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             runtimeRoot = System.IO.Path.GetDirectoryName(Application.dataPath);
+            duelist = DecodeArtwork(duelistArtwork);
+            if (duelist == null)
+                terminalFallback = DecodeArtwork(terminalArtwork);
+            storyBackdrop = DecodeArtwork(chapterArtwork);
             var margin = Paint(transform, "Viewport", 0, 0, 1, 1, Back);
             margin.raycastTarget = false;
             margin.transform.SetAsFirstSibling();
@@ -72,6 +81,11 @@ namespace MDPro3.CoreDuel
         private void Update()
         {
             FitContent();
+            if (heroMotion != null)
+            {
+                var time = Time.unscaledTime;
+                heroMotion.anchoredPosition = new Vector2(3 * Mathf.Sin(time * .51f), 5 * Mathf.Sin(time * .81f));
+            }
             if (Keyboard.current?.escapeKey.wasPressedThisFrame == true
                 || Gamepad.current?.buttonEast.wasPressedThisFrame == true)
             {
@@ -115,6 +129,9 @@ namespace MDPro3.CoreDuel
             foreach (var texture in art.Values)
                 if (texture != null)
                     Destroy(texture);
+            Destroy(duelist);
+            Destroy(terminalFallback);
+            Destroy(storyBackdrop);
         }
 
         private Button[] DeckChoices(float bottom)
