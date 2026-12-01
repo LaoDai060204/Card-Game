@@ -11,3 +11,5 @@ Mở `Assets/Scenes/Boot.unity` rồi bấm Play để vào menu chính. Mở `A
 | `Picture/Art`, `Picture/Closeup`, `Picture/OverFrame` | Minh họa, ảnh tách nền và mặt thẻ |
 | `Data/Cards`, `Data/Decks`, `Data/Locales` | Dữ liệu thẻ, bộ bài và ngôn ngữ |
 | `Sound`, `Puzzle`, `Platforms` | Âm thanh, màn thử thách và tài nguyên theo nền tảng |
+
+[Deck Builder và quy trình ghép ảnh thẻ](Docs/DeckBuilder.md).

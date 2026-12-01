@@ -1,0 +1,25 @@
+# Deck Builder
+
+Mở **Deck Builder** từ menu chính hoặc mở scene DeckBuilder trực tiếp. Bên trái là bản xem lớn. Bên phải là thư viện ở trên và deck ở dưới. Tìm theo tên hoặc mã thẻ, dùng nút màu để lọc và hai mũi tên để chuyển trang.
+
+**Add to deck** và **Remove** lưu bản nháp trên máy ngay khi thay đổi. Bản này dùng giới hạn 40 lá và tối đa 3 bản mỗi mã. **Details** phóng to bản ghép và hiện hiệu ứng dưới dạng chữ. **Print** hiện bản in có sẵn. **Close-up** hiện ảnh tách nền khi có tệp.
+
+## Cách ghép mặt thẻ
+
+Dự án cũ lấy tranh và dữ liệu theo mã, cắt vùng tranh khi chỉ có bản in rồi ghép với khung và chữ. Battle giữ cùng luồng dữ liệu. Tranh nằm trên một lớp ảnh, khung trong suốt ở lớp riêng và tên, cost, cấp, BP cùng số bản sao được Unity vẽ theo kích thước hiện tại. Khi phóng to, Unity dựng lại các lớp và lấy trực tiếp texture nguồn. Texture ảnh thẻ dùng độ phân giải nguồn và tắt mipmap. Tranh và ảnh tách nền giữ tỷ lệ gốc.
+
+| Tệp theo mã | Vai trò |
+| --- | --- |
+| Picture/Art/26RBS01-003.png | Tranh riêng ưu tiên cho mặt thẻ |
+| Picture/OverFrame/26RBS01-003.png | Bản in cho nút Print và nguồn dự phòng để lấy vùng tranh |
+| Picture/Closeup/26RBS01-003.png | Ảnh nền trong cho nút Close-up hoặc lớp tranh dự phòng |
+| Data/Cards/catalog.json | Tên, màu, cost, cấp, BP, hiệu ứng và vùng lấy tranh |
+| Assets/Texture/DeckBuilder/CardFrame.png | Khung trong suốt dùng chung |
+
+Vùng lấy tranh dùng tọa độ chuẩn hóa với gốc dưới trái. Đặt ảnh PNG hoặc JPEG theo đúng mã rồi mở lại Deck Builder để làm mới bộ nhớ ảnh. Bản build Windows và Linux chép dữ liệu thẻ và ảnh vào các thư mục tương ứng cạnh tệp chạy.
+
+## Tài nguyên hiện có
+
+- Scud Beast, Burukureiten và Roppu=Yāra dùng bản in tiếng Nhật đúng mã đã có trong kho dự án. Vùng tranh được tách sang PNG và giữ nguyên pixel.
+- Varudigaiyā dùng ảnh nền trong từ đúng tệp ZIP đã gửi.
+- Sáu mã còn lại có dữ liệu từ ảnh tham chiếu. Khi có tệp ảnh đúng mã, Deck Builder sẽ tự ghép.

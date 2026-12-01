@@ -1,0 +1,70 @@
+{
+  "cards": [
+    {
+      "id": "26RBS01-003", "name": "Scud Beast", "type": "Spirit", "color": "Red", "cost": 3, "reduction": 2,
+      "rarity": "C", "family": "Crimson Cloud / Dawn Cloud", "illustrator": "Miss Matoki",
+      "levels": [{"level": 1, "cores": 1, "bp": 4000}, {"level": 2, "cores": 2, "bp": 6000}],
+      "crop": {"x": 0.23, "y": 0.535, "width": 0.687, "height": 0.34}
+    },
+    {
+      "id": "26RBS01-019", "name": "Burukureiten", "type": "Spirit", "color": "Purple", "cost": 3, "reduction": 2,
+      "rarity": "C", "family": "Dark Purple / Corpse", "illustrator": "Nekobayashi",
+      "levels": [{"level": 1, "cores": 1, "bp": 4000}, {"level": 2, "cores": 2, "bp": 6000}],
+      "crop": {"x": 0.23, "y": 0.535, "width": 0.687, "height": 0.34}
+    },
+    {
+      "id": "26RBS01-126", "name": "Merciless Blow", "type": "Magic", "color": "Blue", "cost": 6, "reduction": 3,
+      "rarity": "C", "family": "Blue Tree", "illustrator": "Jun Ishimaru",
+      "rules": "Succession.\n[Flash] Destroy one opposing Spirit with Cost 5 or less. If you lost Life this turn, also destroy one opposing Spirit with Cost 3 or less.",
+      "crop": {"x": 0.235, "y": 0.52, "width": 0.69, "height": 0.36}
+    },
+    {
+      "id": "26RBS02-002", "name": "Roppu=Yāra", "type": "Spirit", "color": "Red", "cost": 2, "reduction": 1,
+      "rarity": "C", "family": "Crimson Cloud / Windflame", "illustrator": "Poporucha",
+      "levels": [{"level": 1, "cores": 1, "bp": 2000}, {"level": 2, "cores": 2, "bp": 3000}],
+      "crop": {"x": 0.23, "y": 0.535, "width": 0.687, "height": 0.34}
+    },
+    {
+      "id": "26RBS01-X06", "name": "Duke Danpirion", "type": "Spirit", "color": "Purple", "cost": 8, "reduction": 3,
+      "rarity": "X", "family": "Awakened Blood", "illustrator": "Takumi Kousaka",
+      "levels": [{"level": 1, "cores": 1, "bp": 8000}, {"level": 2, "cores": 4, "bp": 11000}],
+      "rules": "Succession.\n[Lv1–2] When Summoned: Select up to three opposing Spirits. Your opponent chooses one core from each and puts it in their Reserve.\n[Lv2] During Attack: If this Spirit reduces the opponent’s Life and an opposing Spirit was Depleted by your effect this turn, increase the cores lost by one.",
+      "crop": {"x": 0.235, "y": 0.52, "width": 0.69, "height": 0.36}
+    },
+    {
+      "id": "26RBS01-X03", "name": "Varudigaiyā, Roaring Wind", "type": "Spirit", "color": "Red", "cost": 7, "reduction": 4,
+      "rarity": "X", "family": "Crimson Cloud / Soaring Dragon", "illustrator": "Yōsuke Adachi",
+      "levels": [{"level": 1, "cores": 1, "bp": 7000}, {"level": 2, "cores": 4, "bp": 10000, "soulCore": true}],
+      "rules": "Succession.\n[Lv1–2] Clash: During this attack, opposing Spirits must block if able.\n[Lv2, Super Unleash] During Attack: Refresh this Spirit when blocked by a Spirit with 5000 BP or less.",
+      "crop": {"x": 0.235, "y": 0.52, "width": 0.69, "height": 0.36}
+    },
+    {
+      "id": "26RBS02-034", "name": "Buzzsorn the Dismemberer", "type": "Spirit", "color": "Green", "cost": 6, "reduction": 3,
+      "rarity": "M", "family": "Armored Fish", "illustrator": "Dai-XT",
+      "levels": [{"level": 1, "cores": 1, "bp": 5000}, {"level": 2, "cores": 3, "bp": 8000}],
+      "rules": "Succession.\n[Lv1–2] When Summoned: Place one Core from the Void onto this Spirit.\n[Lv2] When Destroyed: You may Exhaust one opposing Spirit.",
+      "crop": {"x": 0.235, "y": 0.52, "width": 0.69, "height": 0.36}
+    },
+    {
+      "id": "26RBS01-024", "name": "Spy Butterfly Papirioni", "type": "Spirit", "color": "Purple", "cost": 5, "reduction": 3,
+      "rarity": "M", "family": "Dark Purple / Phantom", "illustrator": "Shikidoji",
+      "levels": [{"level": 1, "cores": 1, "bp": 5000}, {"level": 2, "cores": 2, "bp": 6000}],
+      "rules": "[Lv1–2, When Summoned] You may summon a Dark Purple Spirit card with Cost 3 or less from your Trash.\n[Lv2, When Attacking] Destroy one Exhausted opposing Spirit with Cost 3 or less.",
+      "crop": {"x": 0.235, "y": 0.52, "width": 0.69, "height": 0.36}
+    },
+    {
+      "id": "26RBS02-033", "name": "Daisy, the Mire Beckoner", "type": "Spirit", "color": "Green", "cost": 6, "reduction": 2,
+      "rarity": "M", "family": "Sea Green / Vortex Folk", "illustrator": "siè source",
+      "levels": [{"level": 1, "cores": 1, "bp": 5000}, {"level": 2, "cores": 4, "bp": 7000, "soulCore": true}],
+      "rules": "[Lv1–2, When Summoned] Exhaust one opposing Spirit in Refresh state, or Heavy Exhaust it if it is already Exhausted.\n[Lv2, Super Unleash] At your End Step, if your opponent has at most one refreshed Spirit, they Heavy Exhaust one of their Exhausted Spirits.",
+      "crop": {"x": 0.235, "y": 0.52, "width": 0.69, "height": 0.36}
+    },
+    {
+      "id": "26RBS01-X04", "name": "Insect Noble Shi Rezen", "type": "Spirit", "color": "Purple", "cost": 4, "reduction": 2,
+      "rarity": "X", "family": "Dark Purple / Karmic Demon", "illustrator": "Hayaken Sarena",
+      "levels": [{"level": 1, "cores": 1, "bp": 4000}, {"level": 2, "cores": 3, "bp": 6000, "soulCore": true}],
+      "rules": "[Lv1–2, When Summoned] Reveal your top three cards. Discard one purple card among them and return the others to the bottom in any order.\n[Lv2, Super Unleash] When Attacking: You may activate Spirit Manipulation on one of your Spirits with that ability.",
+      "crop": {"x": 0.235, "y": 0.52, "width": 0.69, "height": 0.36}
+    }
+  ]
+}
