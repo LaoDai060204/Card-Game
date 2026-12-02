@@ -14,11 +14,15 @@ namespace Battle.UI
         internal static readonly Color Deep = new(.02f, .046f, .077f);
         private readonly Font regular;
         private readonly Font bold;
+        private readonly Texture chrome;
+        private readonly Texture primaryChrome;
 
-        internal BattleUi(Font regular, Font bold)
+        internal BattleUi(Font regular, Font bold, Texture chrome = null, Texture primaryChrome = null)
         {
             this.regular = regular;
             this.bold = bold;
+            this.chrome = chrome;
+            this.primaryChrome = primaryChrome;
         }
 
         internal static RectTransform Box(Transform parent, string name,
@@ -70,25 +74,45 @@ namespace Battle.UI
         }
 
         internal Button Button(Transform parent, string name, UnityAction action,
-            float left, float bottom, float right, float top)
+            float left, float bottom, float right, float top, bool priority = false)
         {
             var box = Box(parent, name, left, bottom, right, top);
-            var button = ButtonSurface(box, action);
+            var button = ButtonSurface(box, action, priority ? primaryChrome : chrome);
             Label(box, name, 25, TextAnchor.MiddleCenter, Ink, .035f, .09f, .965f, .91f, true);
             return button;
         }
 
-        internal static Button ButtonSurface(RectTransform box, UnityAction action)
+        internal static Button ButtonSurface(RectTransform box, UnityAction action, Texture texture = null)
         {
-            var surface = box.gameObject.AddComponent<Image>();
+            Graphic surface;
+            if (texture != null)
+            {
+                var plate = box.gameObject.AddComponent<RawImage>();
+                plate.texture = texture;
+                surface = plate;
+            }
+            else
+                surface = box.gameObject.AddComponent<Image>();
+
             var button = box.gameObject.AddComponent<Button>();
             button.targetGraphic = surface;
             var palette = button.colors;
-            palette.normalColor = Panel;
-            palette.highlightedColor = new Color(.16f, .31f, .36f);
-            palette.selectedColor = new Color(.24f, .39f, .44f);
-            palette.pressedColor = new Color(.3f, .27f, .16f);
-            palette.disabledColor = new Color(.052f, .065f, .09f);
+            if (texture != null)
+            {
+                palette.normalColor = Color.white;
+                palette.highlightedColor = new Color(.78f, .99f, 1);
+                palette.selectedColor = new Color(.94f, 1, 1);
+                palette.pressedColor = new Color(.85f, .72f, .52f);
+                palette.disabledColor = new Color(.39f, .54f, .63f, .65f);
+            }
+            else
+            {
+                palette.normalColor = Panel;
+                palette.highlightedColor = new Color(.16f, .31f, .36f);
+                palette.selectedColor = new Color(.24f, .39f, .44f);
+                palette.pressedColor = new Color(.3f, .27f, .16f);
+                palette.disabledColor = new Color(.052f, .065f, .09f);
+            }
             button.colors = palette;
             button.onClick.AddListener(action);
             return button;

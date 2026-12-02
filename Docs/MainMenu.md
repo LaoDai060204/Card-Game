@@ -19,7 +19,7 @@ Canvas dùng kích thước tham chiếu **1920 × 1080**. Mở [BattleMainMenu.
 
 | Thứ tự | GameObject hoặc cụm | Tài nguyên | Vị trí và hành vi |
 | --- | --- | --- | --- |
-| 1 | Letterbox, 01 Backdrop | Màu canvas và `ArenaBackdrop.png` | Nền tối lấp đầy khung. Các mảng chéo, sọc và đường nét không nhận input. |
+| 1 | Letterbox, 01 Backdrop | Màu canvas và `ArenaBackdrop.png` | Nền đấu trường lấp đầy khung, với ánh sáng phía nhân vật và vùng tối sau cột nút. |
 | 2 | 02 Orbit | `Orbit.png` | Lớp alpha sau nhân vật. Tâm vòng khoảng X 479, Y 585. Xoay chậm để tạo chiều sâu. |
 | 3 | 03 Duelist | `Duelist.png` | X 165, Y 122, rộng 661, cao 961. Ảnh alpha có nhịp dịch chuyển dọc nhẹ. Hồ sơ lấy cận cảnh bằng UV từ cùng ảnh. |
 | 4 | 04 Foreground Sparks | `ForegroundSparks.png` | Lớp alpha phía trước nhân vật, dịch chuyển chậm theo hai trục. |

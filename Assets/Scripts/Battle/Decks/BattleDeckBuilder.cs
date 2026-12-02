@@ -17,6 +17,12 @@ namespace Battle.Decks
         [SerializeField] private Font bold;
         [SerializeField] private Texture2D backdrop;
         [SerializeField] private Texture2D frame;
+        [SerializeField] private Texture2D inspectionPanel;
+        [SerializeField] private Texture2D collectionPanel;
+        [SerializeField] private Texture2D draftPanel;
+        [SerializeField] private Texture2D control;
+        [SerializeField] private Texture2D primary;
+        [SerializeField] private Texture2D pendingArtwork;
         private BattleCard[] catalog;
         private BattleCardArt artwork;
         private BattleDeckDraft deck;
@@ -24,7 +30,9 @@ namespace Battle.Decks
         private BattleCardFace face;
         private BattleUi ui;
         private string[] colors;
+        private string[] types;
         private int colorIndex;
+        private int typeIndex;
         private int collectionPage;
         private int deckPage;
         private RectTransform stage;
@@ -32,12 +40,16 @@ namespace Battle.Decks
         private InputField search;
         private Text status;
         private Text deckTotal;
-        private Text colorLabel;
+        private Text[] colorLabels;
+        private Text typeLabel;
         private Text focusedCopies;
         private Text libraryPageText;
         private Text deckPageText;
         private Text libraryCaption;
+        private Text deckCaption;
+        private RectTransform deckMeter;
         private RectTransform preview;
+        private CanvasGroup previewFade;
         private RectTransform libraryRow;
         private RectTransform deckRow;
         private Button add;
@@ -50,6 +62,8 @@ namespace Battle.Decks
         private Button deckPrevious;
         private Button deckNext;
         private RectTransform detail;
+        private RectTransform detailMedia;
+        private Text[] detailTabs;
         private GameObject previousFocus;
         private int width, height;
         private Rect safeArea;
@@ -63,10 +77,12 @@ namespace Battle.Decks
             deck.Restore(PlayerPrefs.GetString(DeckKey, ""));
             colors = new[] { "All colors" }.Concat(catalog.Select(card => card.color)
                 .Where(color => !string.IsNullOrEmpty(color)).Distinct(StringComparer.OrdinalIgnoreCase)).ToArray();
+            types = new[] { "All types" }.Concat(catalog.Select(card => card.type)
+                .Where(type => !string.IsNullOrEmpty(type)).Distinct(StringComparer.OrdinalIgnoreCase)).ToArray();
             selected = catalog.FirstOrDefault();
             var fallback = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            ui = new BattleUi(regular != null ? regular : fallback, bold != null ? bold : fallback);
-            face = new BattleCardFace(ui, artwork, frame);
+            ui = new BattleUi(regular != null ? regular : fallback, bold != null ? bold : fallback, control, primary);
+            face = new BattleCardFace(ui, artwork, frame, pendingArtwork);
 
             if (EventSystem.current == null)
             {
@@ -77,19 +93,37 @@ namespace Battle.Decks
 
             BuildScreen();
             Fit();
-            Refresh();
-            status.text = catalog.Length == 0 ? "Place a card catalog in Data/Cards to get started." : "Select a card to edit your deck.";
+            RefreshLibrary(catalog, 0);
+            RefreshDeck(0);
+            RefreshSelection(redrawPreview: true);
+            libraryTiles.FirstOrDefault()?.Button.Select();
+            status.text = catalog.Length == 0
+                ? "Place a card catalog in Data/Cards to get started."
+                : "Select cards to inspect and add them to your deck.";
         }
 
         private void Update()
         {
             Fit();
-            if (!Input.GetButtonDown("Cancel") || search.isFocused)
+            if (previewFade.alpha < 1)
+                previewFade.alpha = Mathf.MoveTowards(previewFade.alpha, 1, Time.unscaledDeltaTime * 4);
+            if (search.isFocused)
                 return;
+            if (Input.GetButtonDown("Cancel"))
+            {
+                if (detail != null)
+                    CloseDetail();
+                else
+                    ReturnHome();
+                return;
+            }
+
             if (detail != null)
-                CloseDetail();
-            else
-                ReturnHome();
+                return;
+            if (Input.GetKeyDown(KeyCode.Equals) || Input.GetKeyDown(KeyCode.KeypadPlus))
+                Edit(true);
+            if (Input.GetKeyDown(KeyCode.Minus) || Input.GetKeyDown(KeyCode.KeypadMinus))
+                Edit(false);
         }
 
         private void OnDestroy() => artwork?.Dispose();
@@ -115,6 +149,7 @@ namespace Battle.Decks
         {
             var query = search.text?.Trim() ?? "";
             return catalog.Where(card => (colorIndex == 0 || string.Equals(card.color, colors[colorIndex],
+                StringComparison.OrdinalIgnoreCase)) && (typeIndex == 0 || string.Equals(card.type, types[typeIndex],
                 StringComparison.OrdinalIgnoreCase)) && (query.Length == 0 ||
                 card.name.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
                 card.id.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)).ToArray();
@@ -122,18 +157,19 @@ namespace Battle.Decks
 
         private void ResetFilter()
         {
-            collectionPage = 0;
-            selected = FilteredCards().FirstOrDefault();
-            Refresh();
+            var cards = FilteredCards();
+            selected = cards.FirstOrDefault();
+            RefreshLibrary(cards, 0);
+            RefreshSelection(redrawPreview: true);
         }
 
         private void ChangePage(bool library, int offset)
         {
             if (library)
-                collectionPage += offset;
+                RefreshLibrary(FilteredCards(), collectionPage + offset);
             else
-                deckPage += offset;
-            Refresh();
+                RefreshDeck(deckPage + offset);
+            FocusPageControl(library, offset);
         }
 
         private void Edit(bool adding)
@@ -142,20 +178,18 @@ namespace Battle.Decks
                 return;
             PlayerPrefs.SetString(DeckKey, deck.Encode());
             PlayerPrefs.Save();
-            status.text = "Deck saved locally.";
-            Refresh();
+            status.text = adding ? $"Added {selected.name}." : $"Removed {selected.name}.";
+            RefreshDeck(deckPage);
+            RefreshSelection(redrawPreview: false);
         }
 
-        private void Select(BattleCard card, bool library)
+        private void Select(BattleCard card)
         {
+            if (selected == card)
+                return;
             selected = card;
-            Refresh();
-            foreach (Transform item in library ? libraryRow : deckRow)
-                if (item.name == card.id && item.gameObject.activeInHierarchy)
-                {
-                    item.GetComponent<Button>().Select();
-                    break;
-                }
+            RefreshSelection(redrawPreview: true);
+            previewFade.alpha = .52f;
         }
 
         private static void ReturnHome() => SceneManager.LoadSceneAsync("Main");

@@ -10,12 +10,14 @@ namespace Battle.Cards
         private readonly BattleUi ui;
         private readonly BattleCardArt art;
         private readonly Texture2D frame;
+        private readonly Texture2D pendingArtwork;
 
-        internal BattleCardFace(BattleUi ui, BattleCardArt art, Texture2D frame)
+        internal BattleCardFace(BattleUi ui, BattleCardArt art, Texture2D frame, Texture2D pendingArtwork = null)
         {
             this.ui = ui;
             this.art = art;
             this.frame = frame;
+            this.pendingArtwork = pendingArtwork;
         }
 
         internal void Draw(Transform parent, BattleCard card, bool compact)
@@ -28,8 +30,14 @@ namespace Battle.Cards
             if (illustration.Available)
                 DrawImage(parent, illustration, .059f, .414f, .941f, .904f);
             else
-                ui.Label(parent, "Artwork pending", compact ? 16 : 28, TextAnchor.MiddleCenter, BattleUi.Muted,
-                    .076f, .53f, .924f, .741f);
+            {
+                var placeholder = BattleUi.Picture(parent, "Missing illustration", pendingArtwork,
+                    .059f, .414f, .941f, .904f);
+                if (placeholder != null)
+                    placeholder.color = Color.Lerp(Color.white, accent, .30f);
+                ui.Label(parent, "Artwork pending", compact ? 14 : 23, TextAnchor.MiddleCenter, BattleUi.Ink,
+                    .076f, .441f, .924f, .558f);
+            }
 
             var outline = BattleUi.Picture(parent, "Card frame", frame, 0, 0, 1, 1);
             if (outline != null)
@@ -112,12 +120,12 @@ namespace Battle.Cards
             DrawImage(parent, artwork, 0, 0, 1, 1);
         }
 
-        private static Color Tint(string color) => color switch
+        internal static Color Tint(string color) => color?.ToLowerInvariant() switch
         {
-            "Red" => new Color(.99f, .52f, .39f),
-            "Purple" => new Color(.78f, .59f, 1f),
-            "Green" => new Color(.43f, .9f, .58f),
-            "Blue" => new Color(.34f, .72f, 1f),
+            "red" => new Color(.99f, .52f, .39f),
+            "purple" => new Color(.78f, .59f, 1f),
+            "green" => new Color(.43f, .9f, .58f),
+            "blue" => new Color(.34f, .72f, 1f),
             _ => BattleUi.Cyan,
         };
     }
