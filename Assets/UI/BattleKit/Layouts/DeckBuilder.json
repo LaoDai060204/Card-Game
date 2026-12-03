@@ -1,0 +1,224 @@
+{
+  "title": "DeckBuilder",
+  "background": "DeckBuilderBackdrop",
+  "elements": [
+    {
+      "name": "Header rail",
+      "role": "image",
+      "rect": [
+        26,
+        21,
+        1868,
+        126
+      ],
+      "sprite": "MetalRail"
+    },
+    {
+      "name": "Screen title",
+      "role": "image",
+      "rect": [
+        42,
+        40,
+        556,
+        88
+      ],
+      "sprite": "SlantedCyan",
+      "label": true
+    },
+    {
+      "name": "Search",
+      "role": "image",
+      "rect": [
+        1254,
+        47,
+        590,
+        74
+      ],
+      "sprite": "SlantedSilver",
+      "label": true
+    },
+    {
+      "name": "Inspect dock",
+      "role": "image",
+      "rect": [
+        42,
+        167,
+        540,
+        807
+      ],
+      "sprite": "PanelSilver"
+    },
+    {
+      "name": "Card face preview",
+      "role": "slot",
+      "rect": [
+        82,
+        201,
+        460,
+        682
+      ],
+      "sprite": "CardSlot"
+    },
+    {
+      "name": "Selected card count",
+      "role": "text",
+      "rect": [
+        109,
+        903,
+        407,
+        44
+      ]
+    },
+    {
+      "name": "Collection shelf",
+      "role": "image",
+      "rect": [
+        602,
+        167,
+        1272,
+        400
+      ],
+      "sprite": "PanelPool"
+    },
+    {
+      "name": "Collection header",
+      "role": "image",
+      "rect": [
+        625,
+        182,
+        451,
+        61
+      ],
+      "sprite": "SlantedCyan",
+      "label": true
+    },
+    {
+      "name": "Filter",
+      "role": "button",
+      "rect": [
+        1540,
+        182,
+        308,
+        61
+      ],
+      "sprite": "SlantedSilver",
+      "label": true
+    },
+    {
+      "name": "Card pool",
+      "role": "grid",
+      "rect": [
+        627,
+        259,
+        1221,
+        275
+      ],
+      "columns": 9,
+      "count": 9,
+      "cell": [
+        173,
+        256
+      ],
+      "gap": [
+        14,
+        0
+      ],
+      "variants": [
+        "CardSlotSelected",
+        "CardSlot"
+      ],
+      "scroll": true
+    },
+    {
+      "name": "Draft shelf",
+      "role": "image",
+      "rect": [
+        602,
+        576,
+        1272,
+        398
+      ],
+      "sprite": "PanelSilver"
+    },
+    {
+      "name": "Deck header",
+      "role": "image",
+      "rect": [
+        625,
+        594,
+        451,
+        61
+      ],
+      "sprite": "SlantedCyan",
+      "label": true
+    },
+    {
+      "name": "Deck count / capacity",
+      "role": "text",
+      "rect": [
+        1534,
+        601,
+        312,
+        47
+      ]
+    },
+    {
+      "name": "Active deck",
+      "role": "grid",
+      "rect": [
+        627,
+        670,
+        1221,
+        277
+      ],
+      "columns": 9,
+      "count": 9,
+      "cell": [
+        173,
+        256
+      ],
+      "gap": [
+        14,
+        0
+      ],
+      "variants": [
+        "CardSlot",
+        "CardSlot"
+      ],
+      "scroll": true
+    },
+    {
+      "name": "Controller bar",
+      "role": "image",
+      "rect": [
+        30,
+        1002,
+        1860,
+        56
+      ],
+      "sprite": "MetalRail"
+    },
+    {
+      "name": "Back",
+      "role": "button",
+      "rect": [
+        1714,
+        1008,
+        157,
+        43
+      ],
+      "sprite": "SlantedSilver",
+      "label": true
+    },
+    {
+      "name": "Controls",
+      "role": "text",
+      "rect": [
+        64,
+        1008,
+        1400,
+        41
+      ]
+    }
+  ]
+}

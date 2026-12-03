@@ -1,0 +1,311 @@
+{
+  "title": "RankedMatch",
+  "background": "RankedMatchBackdrop",
+  "elements": [
+    {
+      "name": "Screen title",
+      "role": "image",
+      "rect": [
+        50,
+        36,
+        556,
+        92
+      ],
+      "sprite": "SlantedCyan",
+      "label": true
+    },
+    {
+      "name": "Wallet",
+      "role": "image",
+      "rect": [
+        1575,
+        30,
+        299,
+        104
+      ],
+      "sprite": "MetalRail"
+    },
+    {
+      "name": "Currency",
+      "role": "text",
+      "rect": [
+        1618,
+        42,
+        208,
+        34
+      ]
+    },
+    {
+      "name": "Season tokens",
+      "role": "text",
+      "rect": [
+        1618,
+        82,
+        208,
+        34
+      ]
+    },
+    {
+      "name": "Player panel",
+      "role": "image",
+      "rect": [
+        48,
+        153,
+        808,
+        817
+      ],
+      "sprite": "Panel"
+    },
+    {
+      "name": "Match panel",
+      "role": "image",
+      "rect": [
+        885,
+        153,
+        989,
+        817
+      ],
+      "sprite": "PanelSilver"
+    },
+    {
+      "name": "Profile avatar",
+      "role": "slot",
+      "rect": [
+        86,
+        190,
+        116,
+        116
+      ],
+      "sprite": "AvatarHex"
+    },
+    {
+      "name": "Profile name",
+      "role": "image",
+      "rect": [
+        216,
+        202,
+        595,
+        84
+      ],
+      "sprite": "SlantedCyan",
+      "label": true
+    },
+    {
+      "name": "Duelist",
+      "role": "slot",
+      "rect": [
+        80,
+        306,
+        359,
+        531
+      ]
+    },
+    {
+      "name": "Rank emblem",
+      "role": "image",
+      "rect": [
+        472,
+        333,
+        292,
+        292
+      ],
+      "sprite": "RankBadge",
+      "label": true
+    },
+    {
+      "name": "Rating",
+      "role": "image",
+      "rect": [
+        458,
+        624,
+        323,
+        63
+      ],
+      "sprite": "SlantedSilver",
+      "label": true
+    },
+    {
+      "name": "Season progress",
+      "role": "image",
+      "rect": [
+        462,
+        706,
+        332,
+        86
+      ],
+      "sprite": "Panel"
+    },
+    {
+      "name": "Season progress value",
+      "role": "text",
+      "rect": [
+        488,
+        716,
+        268,
+        37
+      ]
+    },
+    {
+      "name": "Progress track",
+      "role": "image",
+      "rect": [
+        486,
+        757,
+        280,
+        21
+      ],
+      "sprite": "ProgressTrack"
+    },
+    {
+      "name": "Season record",
+      "role": "image",
+      "rect": [
+        80,
+        862,
+        745,
+        68
+      ],
+      "sprite": "SlantedCyan",
+      "label": true
+    },
+    {
+      "name": "Matchup title",
+      "role": "image",
+      "rect": [
+        1127,
+        181,
+        532,
+        84
+      ],
+      "sprite": "SlantedSilver",
+      "label": true
+    },
+    {
+      "name": "Your portrait",
+      "role": "slot",
+      "rect": [
+        925,
+        281,
+        314,
+        337
+      ],
+      "sprite": "Portrait"
+    },
+    {
+      "name": "Rival portrait",
+      "role": "slot",
+      "rect": [
+        1517,
+        281,
+        314,
+        337
+      ],
+      "sprite": "PortraitSlate"
+    },
+    {
+      "name": "Your nameplate",
+      "role": "image",
+      "rect": [
+        928,
+        599,
+        302,
+        58
+      ],
+      "sprite": "SlantedCyan",
+      "label": true
+    },
+    {
+      "name": "Rival nameplate",
+      "role": "image",
+      "rect": [
+        1514,
+        599,
+        304,
+        58
+      ],
+      "sprite": "SlantedSilver",
+      "label": true
+    },
+    {
+      "name": "Versus emblem",
+      "role": "image",
+      "rect": [
+        1282,
+        345,
+        196,
+        196
+      ],
+      "sprite": "RankDiamond",
+      "label": true
+    },
+    {
+      "name": "Search opponent",
+      "role": "button",
+      "rect": [
+        1003,
+        682,
+        741,
+        111
+      ],
+      "sprite": "SlantedGold",
+      "label": true
+    },
+    {
+      "name": "Match settings",
+      "role": "button",
+      "rect": [
+        932,
+        837,
+        420,
+        75
+      ],
+      "sprite": "SlantedSilver",
+      "label": true
+    },
+    {
+      "name": "Season rewards",
+      "role": "button",
+      "rect": [
+        1398,
+        837,
+        420,
+        75
+      ],
+      "sprite": "SlantedCyan",
+      "label": true
+    },
+    {
+      "name": "Controller bar",
+      "role": "image",
+      "rect": [
+        30,
+        1002,
+        1860,
+        56
+      ],
+      "sprite": "Panel"
+    },
+    {
+      "name": "Back",
+      "role": "button",
+      "rect": [
+        1714,
+        1008,
+        157,
+        43
+      ],
+      "sprite": "SlantedSilver",
+      "label": true
+    },
+    {
+      "name": "Controls",
+      "role": "text",
+      "rect": [
+        64,
+        1008,
+        1400,
+        41
+      ]
+    }
+  ]
+}

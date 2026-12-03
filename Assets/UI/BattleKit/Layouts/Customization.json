@@ -1,0 +1,196 @@
+{
+  "title": "Customization",
+  "background": "CustomizationBackdrop",
+  "elements": [
+    {
+      "name": "Screen title",
+      "role": "image",
+      "rect": [
+        980,
+        36,
+        556,
+        92
+      ],
+      "sprite": "SlantedCyan",
+      "label": true
+    },
+    {
+      "name": "Wallet",
+      "role": "image",
+      "rect": [
+        1575,
+        30,
+        299,
+        104
+      ],
+      "sprite": "MetalRail"
+    },
+    {
+      "name": "Currency",
+      "role": "text",
+      "rect": [
+        1618,
+        42,
+        208,
+        34
+      ]
+    },
+    {
+      "name": "Season tokens",
+      "role": "text",
+      "rect": [
+        1618,
+        82,
+        208,
+        34
+      ]
+    },
+    {
+      "name": "Standee",
+      "role": "slot",
+      "rect": [
+        42,
+        149,
+        369,
+        810
+      ]
+    },
+    {
+      "name": "Sleeves",
+      "role": "button",
+      "rect": [
+        439,
+        150,
+        440,
+        76
+      ],
+      "sprite": "SlantedGold",
+      "label": true
+    },
+    {
+      "name": "Playmats",
+      "role": "button",
+      "rect": [
+        898,
+        150,
+        433,
+        76
+      ],
+      "sprite": "SlantedSilver",
+      "label": true
+    },
+    {
+      "name": "Avatars",
+      "role": "button",
+      "rect": [
+        1350,
+        150,
+        486,
+        76
+      ],
+      "sprite": "SlantedSlate",
+      "label": true
+    },
+    {
+      "name": "Preview panel",
+      "role": "image",
+      "rect": [
+        429,
+        248,
+        506,
+        716
+      ],
+      "sprite": "PanelSilver"
+    },
+    {
+      "name": "Selected sleeve",
+      "role": "slot",
+      "rect": [
+        478,
+        299,
+        408,
+        578
+      ],
+      "sprite": "CardSlot"
+    },
+    {
+      "name": "Selected item name",
+      "role": "text",
+      "rect": [
+        478,
+        896,
+        408,
+        43
+      ]
+    },
+    {
+      "name": "Inventory panel",
+      "role": "image",
+      "rect": [
+        950,
+        248,
+        923,
+        716
+      ],
+      "sprite": "Panel"
+    },
+    {
+      "name": "Item grid",
+      "role": "grid",
+      "rect": [
+        1012,
+        281,
+        813,
+        646
+      ],
+      "columns": 4,
+      "count": 12,
+      "cell": [
+        156,
+        201
+      ],
+      "gap": [
+        63,
+        21
+      ],
+      "variants": [
+        "CardSlotSelected",
+        "CardSlot"
+      ],
+      "checked": true
+    },
+    {
+      "name": "Controller bar",
+      "role": "image",
+      "rect": [
+        30,
+        1002,
+        1860,
+        56
+      ],
+      "sprite": "Panel"
+    },
+    {
+      "name": "Back",
+      "role": "button",
+      "rect": [
+        1714,
+        1008,
+        157,
+        43
+      ],
+      "sprite": "SlantedSilver",
+      "label": true
+    },
+    {
+      "name": "Controls",
+      "role": "text",
+      "rect": [
+        64,
+        1008,
+        1400,
+        41
+      ]
+    }
+  ]
+}

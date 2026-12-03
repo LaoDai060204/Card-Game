@@ -1,0 +1,262 @@
+{
+  "title": "FreeBattle",
+  "background": "FreeBattleBackdrop",
+  "elements": [
+    {
+      "name": "Screen title",
+      "role": "image",
+      "rect": [
+        980,
+        36,
+        556,
+        92
+      ],
+      "sprite": "SlantedCyan",
+      "label": true
+    },
+    {
+      "name": "Wallet",
+      "role": "image",
+      "rect": [
+        1575,
+        30,
+        299,
+        104
+      ],
+      "sprite": "MetalRail"
+    },
+    {
+      "name": "Currency",
+      "role": "text",
+      "rect": [
+        1618,
+        42,
+        208,
+        34
+      ]
+    },
+    {
+      "name": "Season tokens",
+      "role": "text",
+      "rect": [
+        1618,
+        82,
+        208,
+        34
+      ]
+    },
+    {
+      "name": "Opponent standee",
+      "role": "slot",
+      "rect": [
+        48,
+        157,
+        703,
+        583
+      ]
+    },
+    {
+      "name": "Opponent name",
+      "role": "image",
+      "rect": [
+        62,
+        721,
+        655,
+        84
+      ],
+      "sprite": "SlantedCyan",
+      "label": true
+    },
+    {
+      "name": "Opponent information",
+      "role": "image",
+      "rect": [
+        53,
+        804,
+        671,
+        150
+      ],
+      "sprite": "Panel"
+    },
+    {
+      "name": "Difficulty label",
+      "role": "text",
+      "rect": [
+        85,
+        826,
+        164,
+        46
+      ]
+    },
+    {
+      "name": "Difficulty star 1",
+      "role": "image",
+      "rect": [
+        270,
+        822,
+        49,
+        49
+      ],
+      "sprite": "Star"
+    },
+    {
+      "name": "Difficulty star 2",
+      "role": "image",
+      "rect": [
+        326,
+        822,
+        49,
+        49
+      ],
+      "sprite": "Star"
+    },
+    {
+      "name": "Difficulty star 3",
+      "role": "image",
+      "rect": [
+        382,
+        822,
+        49,
+        49
+      ],
+      "sprite": "Star"
+    },
+    {
+      "name": "Difficulty star 4",
+      "role": "image",
+      "rect": [
+        438,
+        822,
+        49,
+        49
+      ],
+      "sprite": "Star"
+    },
+    {
+      "name": "Difficulty star 5",
+      "role": "image",
+      "rect": [
+        494,
+        822,
+        49,
+        49
+      ],
+      "sprite": "Star"
+    },
+    {
+      "name": "Difficulty value",
+      "role": "text",
+      "rect": [
+        571,
+        826,
+        102,
+        46
+      ]
+    },
+    {
+      "name": "Deck label",
+      "role": "text",
+      "rect": [
+        85,
+        881,
+        164,
+        46
+      ]
+    },
+    {
+      "name": "Deck name",
+      "role": "text",
+      "rect": [
+        262,
+        881,
+        414,
+        46
+      ]
+    },
+    {
+      "name": "Opponents panel",
+      "role": "image",
+      "rect": [
+        765,
+        149,
+        1112,
+        678
+      ],
+      "sprite": "PanelSilver"
+    },
+    {
+      "name": "Opponent grid",
+      "role": "grid",
+      "rect": [
+        803,
+        179,
+        1032,
+        623
+      ],
+      "columns": 3,
+      "count": 6,
+      "cell": [
+        328,
+        301
+      ],
+      "gap": [
+        24,
+        21
+      ],
+      "variants": [
+        "PortraitSelected",
+        "PortraitBlue",
+        "PortraitRed",
+        "PortraitPurple",
+        "PortraitSlate",
+        "PortraitGreen"
+      ],
+      "labels": true
+    },
+    {
+      "name": "Start duel",
+      "role": "button",
+      "rect": [
+        1040,
+        848,
+        744,
+        110
+      ],
+      "sprite": "SlantedGold",
+      "label": true
+    },
+    {
+      "name": "Controller bar",
+      "role": "image",
+      "rect": [
+        30,
+        1002,
+        1860,
+        56
+      ],
+      "sprite": "Panel"
+    },
+    {
+      "name": "Back",
+      "role": "button",
+      "rect": [
+        46,
+        1008,
+        157,
+        43
+      ],
+      "sprite": "SlantedSilver",
+      "label": true
+    },
+    {
+      "name": "Controls",
+      "role": "text",
+      "rect": [
+        241,
+        1008,
+        1400,
+        41
+      ]
+    }
+  ]
+}

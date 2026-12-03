@@ -1,0 +1,207 @@
+{
+  "title": "MainMenu",
+  "background": "MainMenuBackdrop",
+  "elements": [
+    {
+      "name": "Player plate",
+      "role": "image",
+      "rect": [
+        48,
+        37,
+        574,
+        112
+      ],
+      "sprite": "Panel"
+    },
+    {
+      "name": "Avatar",
+      "role": "slot",
+      "rect": [
+        61,
+        41,
+        104,
+        104
+      ],
+      "sprite": "AvatarHex"
+    },
+    {
+      "name": "Player name",
+      "role": "text",
+      "rect": [
+        177,
+        56,
+        300,
+        61
+      ]
+    },
+    {
+      "name": "Rank badge",
+      "role": "image",
+      "rect": [
+        492,
+        18,
+        142,
+        142
+      ],
+      "sprite": "RankDiamond",
+      "label": true
+    },
+    {
+      "name": "Wallet",
+      "role": "image",
+      "rect": [
+        1575,
+        30,
+        299,
+        104
+      ],
+      "sprite": "MetalRail"
+    },
+    {
+      "name": "Currency",
+      "role": "text",
+      "rect": [
+        1618,
+        42,
+        208,
+        34
+      ]
+    },
+    {
+      "name": "Season tokens",
+      "role": "text",
+      "rect": [
+        1618,
+        82,
+        208,
+        34
+      ]
+    },
+    {
+      "name": "Standee",
+      "role": "slot",
+      "rect": [
+        79,
+        181,
+        834,
+        801
+      ]
+    },
+    {
+      "name": "Mode well",
+      "role": "image",
+      "rect": [
+        994,
+        172,
+        850,
+        803
+      ],
+      "sprite": "Panel"
+    },
+    {
+      "name": "Story Mode",
+      "role": "button",
+      "rect": [
+        1030,
+        203,
+        766,
+        100
+      ],
+      "sprite": "SlantedGold",
+      "label": true
+    },
+    {
+      "name": "Free Battle",
+      "role": "button",
+      "rect": [
+        1036,
+        326,
+        754,
+        100
+      ],
+      "sprite": "SlantedSilver",
+      "label": true
+    },
+    {
+      "name": "Ranked Match",
+      "role": "button",
+      "rect": [
+        1042,
+        449,
+        742,
+        100
+      ],
+      "sprite": "SlantedCyan",
+      "label": true
+    },
+    {
+      "name": "Deck Builder",
+      "role": "button",
+      "rect": [
+        1048,
+        572,
+        730,
+        100
+      ],
+      "sprite": "SlantedSilver",
+      "label": true
+    },
+    {
+      "name": "Card Shop",
+      "role": "button",
+      "rect": [
+        1054,
+        695,
+        718,
+        100
+      ],
+      "sprite": "SlantedCyan",
+      "label": true
+    },
+    {
+      "name": "Customization",
+      "role": "button",
+      "rect": [
+        1060,
+        818,
+        706,
+        100
+      ],
+      "sprite": "SlantedOrange",
+      "label": true
+    },
+    {
+      "name": "Controller bar",
+      "role": "image",
+      "rect": [
+        30,
+        1002,
+        1860,
+        56
+      ],
+      "sprite": "Panel"
+    },
+    {
+      "name": "Back",
+      "role": "button",
+      "rect": [
+        1714,
+        1008,
+        157,
+        43
+      ],
+      "sprite": "SlantedSilver",
+      "label": true
+    },
+    {
+      "name": "Controls",
+      "role": "text",
+      "rect": [
+        64,
+        1008,
+        1400,
+        41
+      ]
+    }
+  ]
+}

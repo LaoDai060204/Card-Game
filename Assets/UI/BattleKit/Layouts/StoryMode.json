@@ -1,0 +1,200 @@
+{
+  "title": "StoryMode",
+  "background": "StoryModeBackdrop",
+  "elements": [
+    {
+      "name": "Screen title",
+      "role": "image",
+      "rect": [
+        50,
+        36,
+        556,
+        92
+      ],
+      "sprite": "SlantedCyan",
+      "label": true
+    },
+    {
+      "name": "Wallet",
+      "role": "image",
+      "rect": [
+        1575,
+        30,
+        299,
+        104
+      ],
+      "sprite": "MetalRail"
+    },
+    {
+      "name": "Currency",
+      "role": "text",
+      "rect": [
+        1618,
+        42,
+        208,
+        34
+      ]
+    },
+    {
+      "name": "Season tokens",
+      "role": "text",
+      "rect": [
+        1618,
+        82,
+        208,
+        34
+      ]
+    },
+    {
+      "name": "Chapter rail",
+      "role": "image",
+      "rect": [
+        46,
+        153,
+        605,
+        806
+      ],
+      "sprite": "Panel"
+    },
+    {
+      "name": "Chapter heading",
+      "role": "image",
+      "rect": [
+        62,
+        174,
+        556,
+        68
+      ],
+      "sprite": "SlantedSilver",
+      "label": true
+    },
+    {
+      "name": "Chapter 1",
+      "role": "button",
+      "rect": [
+        73,
+        273,
+        545,
+        126
+      ],
+      "sprite": "SlantedGold",
+      "label": true
+    },
+    {
+      "name": "Chapter 2",
+      "role": "button",
+      "rect": [
+        92,
+        426,
+        507,
+        120
+      ],
+      "sprite": "SlantedSlate",
+      "label": true,
+      "disabled": true
+    },
+    {
+      "name": "Chapter 2 lock",
+      "role": "image",
+      "rect": [
+        500,
+        454,
+        57,
+        57
+      ],
+      "sprite": "Lock"
+    },
+    {
+      "name": "Chapter 3",
+      "role": "button",
+      "rect": [
+        108,
+        574,
+        475,
+        120
+      ],
+      "sprite": "SlantedSlate",
+      "label": true,
+      "disabled": true
+    },
+    {
+      "name": "Chapter 3 lock",
+      "role": "image",
+      "rect": [
+        483,
+        603,
+        57,
+        57
+      ],
+      "sprite": "Lock"
+    },
+    {
+      "name": "Story illustration",
+      "role": "slot",
+      "rect": [
+        675,
+        152,
+        1199,
+        650
+      ],
+      "sprite": "PanelStory"
+    },
+    {
+      "name": "Dialogue",
+      "role": "image",
+      "rect": [
+        679,
+        821,
+        840,
+        136
+      ],
+      "sprite": "Panel",
+      "label": true
+    },
+    {
+      "name": "Start chapter",
+      "role": "button",
+      "rect": [
+        1531,
+        834,
+        322,
+        107
+      ],
+      "sprite": "SlantedGold",
+      "label": true
+    },
+    {
+      "name": "Controller bar",
+      "role": "image",
+      "rect": [
+        30,
+        1002,
+        1860,
+        56
+      ],
+      "sprite": "Panel"
+    },
+    {
+      "name": "Back",
+      "role": "button",
+      "rect": [
+        1714,
+        1008,
+        157,
+        43
+      ],
+      "sprite": "SlantedSilver",
+      "label": true
+    },
+    {
+      "name": "Controls",
+      "role": "text",
+      "rect": [
+        64,
+        1008,
+        1400,
+        41
+      ]
+    }
+  ]
+}
