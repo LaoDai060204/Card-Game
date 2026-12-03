@@ -1,6 +1,6 @@
 # Deck Builder
 
-Mở **Deck Builder** từ menu chính hoặc mở scene DeckBuilder trực tiếp. Bên trái là bản xem lớn. Bên phải là thư viện ở trên và bộ bài ở dưới. Có thể kết hợp tìm theo tên hoặc mã thẻ, chọn màu và lọc loại thẻ. Hai hàng bài chuyển trang độc lập. Bấm vào thẻ hoặc di chuyển tới thẻ bằng phím mũi tên để cập nhật bản xem.
+Mở **Deck Builder** từ menu chính hoặc mở scene DeckBuilder trực tiếp. Bên trái là bản xem lớn. Bên phải là thư viện ở trên và bộ bài ở dưới. Có thể kết hợp tìm theo tên hoặc mã thẻ, chọn màu và lọc loại thẻ. Kéo ngang, dùng con lăn hoặc bấm mũi tên để xem thêm thẻ trong từng hàng. Khi phím điều hướng chọn ô ngoài vùng hiển thị, hàng bài tự cuộn để đưa ô đó vào khung.
 
 **Add to deck** và **Remove** lưu bản nháp trên máy ngay khi thay đổi. Phím **+** và **−** cũng hoạt động khi ô tìm kiếm đã mất focus. Bộ bài chứa tối đa 40 lá và tối đa 3 bản mỗi mã. Thanh dưới bộ bài hiển thị tổng số lá theo màu trên thang 40. **Details** phóng to bản ghép và hiện hiệu ứng dưới dạng chữ. Trong màn chi tiết, có thể chuyển giữa mặt thẻ, bản in và ảnh cận cảnh tùy tài nguyên của từng thẻ.
 

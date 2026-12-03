@@ -17,9 +17,10 @@ namespace Battle.Decks
         [SerializeField] private Font bold;
         [SerializeField] private Texture2D backdrop;
         [SerializeField] private Texture2D frame;
-        [SerializeField] private Texture2D inspectionPanel;
-        [SerializeField] private Texture2D collectionPanel;
-        [SerializeField] private Texture2D draftPanel;
+        [SerializeField] private Sprite inspectionPanel;
+        [SerializeField] private Sprite collectionPanel;
+        [SerializeField] private Sprite draftPanel;
+        [SerializeField] private Sprite metalRail;
         [SerializeField] private Texture2D control;
         [SerializeField] private Texture2D primary;
         [SerializeField] private Texture2D pendingArtwork;
@@ -33,7 +34,6 @@ namespace Battle.Decks
         private string[] types;
         private int colorIndex;
         private int typeIndex;
-        private int collectionPage;
         private int deckPage;
         private RectTransform stage;
         private CanvasGroup controls;
@@ -50,8 +50,8 @@ namespace Battle.Decks
         private RectTransform deckMeter;
         private RectTransform preview;
         private CanvasGroup previewFade;
-        private RectTransform libraryRow;
-        private RectTransform deckRow;
+        private ScrollRect libraryShelf;
+        private ScrollRect deckShelf;
         private Button add;
         private Button remove;
         private Button zoom;
@@ -165,10 +165,13 @@ namespace Battle.Decks
 
         private void ChangePage(bool library, int offset)
         {
-            if (library)
-                RefreshLibrary(FilteredCards(), collectionPage + offset);
-            else
-                RefreshDeck(deckPage + offset);
+            var shelf = library ? libraryShelf : deckShelf;
+            var count = library ? libraryTiles.Count : deckTiles.Count;
+            var pages = PageCount(count);
+            var position = shelf.horizontalNormalizedPosition * (pages - 1);
+            var target = offset < 0 ? Mathf.CeilToInt(position) - 1 : Mathf.FloorToInt(position) + 1;
+            MoveShelf(shelf, target, pages);
+            SetPage(library, shelf.horizontalNormalizedPosition);
             FocusPageControl(library, offset);
         }
 

@@ -20,6 +20,8 @@ namespace Battle.UI
         [SerializeField] private GameObject exitDialog;
         [SerializeField] private Button stay;
         [SerializeField] private Button confirmExit;
+        [SerializeField] private BattleModeAssets modeAssets;
+        [SerializeField] private RawImage playerPortrait;
 
         private BattleMenuItem selected;
         private GameObject returnFocus;
@@ -31,6 +33,11 @@ namespace Battle.UI
 
         private void Start()
         {
+            if (modeAssets != null && playerPortrait != null)
+            {
+                playerPortrait.texture = modeAssets.EquippedAvatar;
+                playerPortrait.uvRect = new Rect(0, 0, 1, 1);
+            }
             duelistRest = duelist.anchoredPosition;
             foregroundRest = foreground.anchoredPosition;
             exit.onClick.AddListener(OpenExitDialog);

@@ -10,9 +10,9 @@ namespace Battle.UI
         [SerializeField] private BattleMainMenu menu;
         [SerializeField] private Button button;
         [SerializeField] private Text title;
-        [SerializeField] private RawImage plate;
-        [SerializeField] private Texture idlePlate;
-        [SerializeField] private Texture activePlate;
+        [SerializeField] private Image plate;
+        [SerializeField] private Sprite idlePlate;
+        [SerializeField] private Sprite activePlate;
         [SerializeField] private CanvasGroup focusLight;
         [SerializeField] private string destinationScene;
 
@@ -31,7 +31,7 @@ namespace Battle.UI
 
         internal void SetHighlighted(bool highlighted)
         {
-            plate.texture = highlighted ? activePlate : idlePlate;
+            plate.sprite = highlighted ? activePlate : idlePlate;
             focusLight.gameObject.SetActive(highlighted);
         }
 

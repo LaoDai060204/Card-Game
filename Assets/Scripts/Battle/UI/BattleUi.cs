@@ -56,6 +56,16 @@ namespace Battle.UI
             return image;
         }
 
+        internal static Image Sliced(Transform parent, string name, Sprite sprite,
+            float left, float bottom, float right, float top)
+        {
+            var image = Box(parent, name, left, bottom, right, top).gameObject.AddComponent<Image>();
+            image.sprite = sprite;
+            image.type = Image.Type.Sliced;
+            image.raycastTarget = false;
+            return image;
+        }
+
         internal Text Label(Transform parent, string value, int size, TextAnchor align, Color color,
             float left, float bottom, float right, float top, bool heavy = false)
         {

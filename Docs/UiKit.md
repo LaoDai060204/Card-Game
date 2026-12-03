@@ -2,6 +2,12 @@
 
 Bộ khung Unity gồm sáu bố cục trống 1920 × 1080. Tệp nền, sprite khung và cấu hình bố cục nằm trong [Assets/UI/BattleKit](../Assets/UI/BattleKit). Các nền và khung có thể dùng riêng trong Photoshop, Unity hoặc trình chỉnh sửa ảnh.
 
+## Mở các màn đã tích hợp
+
+Mở `Assets/Scenes/Boot.unity`, bấm Play và chọn chế độ từ Main Menu. Story Mode có đoạn mở đầu đọc từng trang. Free Battle có sáu hồ sơ đối thủ để chọn. Ranked Match hiển thị hồ sơ và trạng thái ghép trận ngoại tuyến. Customization lưu lưng bài, playmat và avatar trên máy. Avatar đã trang bị xuất hiện trong Main Menu và Ranked Match.
+
+Các scene chế độ đọc bố cục trong `Layouts` và dùng chung bộ khung với prefab mẫu. Đấu CPU và ghép trận online cần luồng đấu và dịch vụ tương ứng.
+
 | Bố cục | Thành phần |
 | --- | --- |
 | Main Menu | Vùng nhân vật, avatar lục giác, ô rank hình thoi, thanh số dư và sáu nút chế độ. |

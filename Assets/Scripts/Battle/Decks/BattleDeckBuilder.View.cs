@@ -22,6 +22,8 @@ namespace Battle.Decks
             internal Button Button;
             internal Image Edge;
             internal Text Copies;
+            internal RectTransform Surface;
+            internal bool Composed;
         }
 
         private void BuildScreen()
@@ -41,12 +43,14 @@ namespace Battle.Decks
             var content = BattleUi.Box(stage, "Builder controls", 0, 0, 1, 1);
             controls = content.gameObject.AddComponent<CanvasGroup>();
 
-            ui.Label(content, "DECK BUILDER", 56, TextAnchor.MiddleLeft,
+            BattleUi.Sliced(content, "Header rail", metalRail, .02f, .901f, .977f, .991f);
+            BattleUi.Sliced(content, "Footer rail", metalRail, .02f, .01f, .977f, .097f);
+            ui.Label(content, "DECK BUILDER", 50, TextAnchor.MiddleLeft,
                 BattleUi.Ink, .037f, .911f, .46f, .98f, true);
             search = ui.Search(content, .672f, .92f, .957f, .97f);
             search.onValueChanged.AddListener(_ => ResetFilter());
 
-            BattleUi.Picture(content, "Inspector panel", inspectionPanel, .024f, .109f, .331f, .897f);
+            BattleUi.Sliced(content, "Inspector panel", inspectionPanel, .024f, .109f, .331f, .897f);
             ui.Label(content, "INSPECT CARD", 25, TextAnchor.MiddleLeft, BattleUi.Cyan,
                 .044f, .832f, .298f, .876f, true);
             preview = BattleUi.Box(content, "Selected card", .047f, .212f, .308f, .833f);
@@ -57,8 +61,8 @@ namespace Battle.Decks
             original = ui.Button(content, "Print", () => ShowDetail(DetailView.Print), .136f, .119f, .218f, .165f);
             cutout = ui.Button(content, "Close-up", () => ShowDetail(DetailView.Closeup), .222f, .119f, .308f, .165f);
 
-            BattleUi.Picture(content, "Collection shelf", collectionPanel, .342f, .499f, .976f, .896f);
-            BattleUi.Picture(content, "Draft shelf", draftPanel, .342f, .109f, .976f, .49f);
+            BattleUi.Sliced(content, "Collection shelf", collectionPanel, .342f, .499f, .976f, .896f);
+            BattleUi.Sliced(content, "Draft shelf", draftPanel, .342f, .109f, .976f, .49f);
             libraryCaption = ui.Label(content, "", 34, TextAnchor.MiddleLeft, BattleUi.Ink,
                 .361f, .841f, .775f, .885f, true);
             deckCaption = ui.Label(content, "", 32, TextAnchor.MiddleLeft, BattleUi.Ink,
@@ -88,8 +92,8 @@ namespace Battle.Decks
             typeLabel = type.GetComponentInChildren<Text>();
             type.interactable = types.Length > 1;
 
-            libraryRow = BattleUi.Box(content, "Collection cards", .354f, .516f, .964f, .771f);
-            deckRow = BattleUi.Box(content, "Deck cards", .354f, .161f, .964f, .422f);
+            libraryShelf = CreateShelf(content, "Collection cards", .522f, .771f);
+            deckShelf = CreateShelf(content, "Deck cards", .166f, .422f);
             libraryPrevious = ui.Button(content, "‹", () => ChangePage(true, -1), .817f, .845f, .853f, .883f);
             libraryPageText = ui.Label(content, "", 22, TextAnchor.MiddleCenter, BattleUi.Ink,
                 .854f, .845f, .918f, .88f);
@@ -98,6 +102,8 @@ namespace Battle.Decks
             deckPageText = ui.Label(content, "", 22, TextAnchor.MiddleCenter, BattleUi.Ink,
                 .854f, .439f, .918f, .477f);
             deckNext = ui.Button(content, "›", () => ChangePage(false, 1), .919f, .439f, .955f, .478f);
+            libraryShelf.onValueChanged.AddListener(position => SetPage(true, position.x));
+            deckShelf.onValueChanged.AddListener(position => SetPage(false, position.x));
             deckMeter = BattleUi.Fill(content, "Deck composition", BattleUi.Deep,
                 .362f, .13f, .954f, .144f).rectTransform;
 
@@ -116,8 +122,7 @@ namespace Battle.Decks
                     i == 0 ? BattleUi.Muted : Color.Lerp(BattleCardFace.Tint(colors[i]), BattleUi.Ink, .55f);
             typeLabel.text = types[typeIndex];
             typeLabel.color = typeIndex == 0 ? BattleUi.Ink : BattleUi.Gold;
-            collectionPage = DrawShelf(libraryRow, libraryTiles, library, page, true,
-                libraryPrevious, libraryNext, libraryPageText);
+            DrawShelf(libraryShelf, libraryTiles, library, page, true);
         }
 
         private void RefreshDeck(int page)
@@ -125,7 +130,7 @@ namespace Battle.Decks
             var owned = catalog.Where(card => deck.Count(card.id) > 0).ToArray();
             var focus = EventSystem.current?.currentSelectedGameObject;
             var focusedTile = deckTiles.Find(tile => tile.Button.gameObject == focus);
-            deckPage = DrawShelf(deckRow, deckTiles, owned, page, false, deckPrevious, deckNext, deckPageText);
+            DrawShelf(deckShelf, deckTiles, owned, page, false);
             deckCaption.text = $"YOUR DECK   /   {owned.Length} UNIQUE";
             deckTotal.text = $"{deck.Total} / {BattleDeckDraft.CardLimit} CARDS";
 
@@ -200,42 +205,116 @@ namespace Battle.Decks
                 (offset < 0 ? next : previous).Select();
         }
 
-        private int DrawShelf(RectTransform row, List<ShelfTile> tiles, BattleCard[] cards, int page,
-            bool library, Button previous, Button next, Text pageLabel)
+        private static ScrollRect CreateShelf(Transform parent, string name, float bottom, float top)
         {
+            var viewport = BattleUi.Fill(parent, name, Color.clear, .354f, bottom, .964f, top);
+            viewport.raycastTarget = true;
+            viewport.gameObject.AddComponent<RectMask2D>();
+            var shelf = viewport.gameObject.AddComponent<ScrollRect>();
+            shelf.viewport = viewport.rectTransform;
+            shelf.content = BattleUi.Box(viewport.transform, "Cards", 0, 0, 1, 1);
+            shelf.horizontal = true;
+            shelf.vertical = false;
+            shelf.movementType = ScrollRect.MovementType.Clamped;
+            shelf.scrollSensitivity = 65;
+
+            var rail = BattleUi.Fill(parent, name + " scroll bar", BattleUi.Deep,
+                .362f, bottom - .013f, .954f, bottom - .006f);
+            rail.raycastTarget = true;
+            var sliding = BattleUi.Box(rail.transform, "Sliding area", 0, 0, 1, 1);
+            var handle = BattleUi.Fill(sliding, "Grip", BattleUi.Cyan, 0, 0, 1, 1);
+            var bar = rail.gameObject.AddComponent<Scrollbar>();
+            bar.handleRect = handle.rectTransform;
+            bar.targetGraphic = handle;
+            shelf.horizontalScrollbar = bar;
+            shelf.horizontalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+            return shelf;
+        }
+
+        private static int PageCount(int count) => Math.Max(1, (count + ItemsPerPage - 1) / ItemsPerPage);
+
+        private void SetPage(bool library, float position)
+        {
+            var tiles = library ? libraryTiles : deckTiles;
+            var count = tiles.Count;
+            var pages = PageCount(count);
+            var page = Mathf.RoundToInt(Mathf.Clamp01(position) * (pages - 1));
+            var previous = library ? libraryPrevious : deckPrevious;
+            var next = library ? libraryNext : deckNext;
+            var label = library ? libraryPageText : deckPageText;
+            previous.interactable = pages > 1 && position > .001f;
+            next.interactable = pages > 1 && position < .999f;
+            label.text = $"{page + 1} / {pages}";
+            if (!library)
+                deckPage = page;
+
+            var first = Mathf.FloorToInt(Mathf.Clamp01(position) * Mathf.Max(0, count - ItemsPerPage));
+            var end = Mathf.Min(count, first + ItemsPerPage + 1);
+            for (var i = first; i < end; i++)
+            {
+                var tile = tiles[i];
+                if (tile.Composed)
+                    continue;
+                face.Draw(tile.Surface, tile.Card, true);
+                tile.Composed = true;
+            }
+        }
+
+        private static void MoveShelf(ScrollRect shelf, int page, int pages)
+        {
+            shelf.StopMovement();
+            shelf.horizontalNormalizedPosition = pages == 1 ? 0 : Mathf.Clamp01(page / (float)(pages - 1));
+        }
+
+        private static void RevealTile(ScrollRect shelf, int index, int overflow)
+        {
+            if (overflow <= 0)
+                return;
+            var position = shelf.horizontalNormalizedPosition;
+            var first = Mathf.Max(0, index - ItemsPerPage + 1) / (float)overflow;
+            var last = Mathf.Min(overflow, index) / (float)overflow;
+            if (position < first || position > last)
+                shelf.horizontalNormalizedPosition = Mathf.Clamp(position, first, last);
+        }
+
+        private void DrawShelf(ScrollRect shelf, List<ShelfTile> tiles, BattleCard[] cards, int page, bool library)
+        {
+            var row = shelf.content;
             BattleUi.Clear(row);
             tiles.Clear();
-            var pages = Math.Max(1, (cards.Length + ItemsPerPage - 1) / ItemsPerPage);
-            var current = Mathf.Clamp(page, 0, pages - 1);
-            previous.interactable = current > 0;
-            next.interactable = current < pages - 1;
-            pageLabel.text = $"{current + 1} / {pages}";
+            var columns = Math.Max(ItemsPerPage, cards.Length);
+            row.anchorMin = Vector2.zero;
+            row.anchorMax = new Vector2(columns / (float)ItemsPerPage, 1);
+            row.offsetMin = row.offsetMax = Vector2.zero;
 
             if (cards.Length == 0)
-            {
                 ui.Label(row, library ? "No cards match these filters." : "Add a card from the library to start your deck.",
                     26, TextAnchor.MiddleCenter, BattleUi.Muted, 0, 0, 1, 1);
-                return current;
-            }
 
-            var index = 0;
-            foreach (var card in cards.Skip(current * ItemsPerPage).Take(ItemsPerPage))
+            for (var i = 0; i < cards.Length; i++)
             {
-                var left = index++ / (float)ItemsPerPage;
-                var viewport = BattleUi.Box(row, card.id, left + .007f, .01f, left + .16f, .99f);
+                var index = i;
+                var card = cards[index];
+                var viewport = BattleUi.Box(row, card.id, (index + .04f) / columns, .01f,
+                    (index + .96f) / columns, .99f);
                 var tile = CardSlot(viewport, "Card tile", 0, 0, 1, 1);
                 var button = BattleUi.ButtonSurface(tile, () => Select(card));
-                tile.gameObject.AddComponent<BattleCardFocus>().Changed = () => Select(card);
+                tile.gameObject.AddComponent<BattleCardFocus>().Changed = () =>
+                {
+                    RevealTile(shelf, index, cards.Length - ItemsPerPage);
+                    Select(card);
+                };
                 var edge = BattleUi.Fill(tile, "Selection edge", BattleUi.Cyan, 0, 0, 1, 1);
                 var surface = BattleUi.Box(tile, "Composited card", .03f, .023f, .97f, .977f);
-                face.Draw(surface, card, true);
                 BattleUi.Fill(tile, "Copy badge", BattleUi.Deep, .695f, .037f, .951f, .163f);
                 var copies = ui.Label(tile, "", 27, TextAnchor.MiddleCenter, BattleUi.Ink,
                     .70f, .037f, .948f, .163f, true);
-                tiles.Add(new ShelfTile { Card = card, Button = button, Edge = edge, Copies = copies });
+                tiles.Add(new ShelfTile { Card = card, Button = button, Edge = edge, Copies = copies, Surface = surface });
             }
             ApplyTileState(tiles);
-            return current;
+            Canvas.ForceUpdateCanvases();
+            MoveShelf(shelf, page, PageCount(cards.Length));
+            SetPage(library, shelf.horizontalNormalizedPosition);
         }
 
         private static RectTransform CardSlot(Transform parent, string name, float left, float bottom,
@@ -257,7 +336,7 @@ namespace Battle.Decks
             controls.interactable = controls.blocksRaycasts = false;
             detail = BattleUi.Fill(stage, "Detail overlay", new Color(.009f, .021f, .043f, .97f),
                 0, 0, 1, 1).rectTransform;
-            BattleUi.Picture(detail, "Detail panel", inspectionPanel, .049f, .086f, .542f, .936f);
+            BattleUi.Sliced(detail, "Detail panel", inspectionPanel, .049f, .086f, .542f, .936f);
             detailMedia = BattleUi.Box(detail, "Card detail", .075f, .107f, .516f, .913f);
             ui.Label(detail, selected.name, 48, TextAnchor.MiddleLeft, BattleUi.Ink,
                 .568f, .826f, .942f, .938f, true);
