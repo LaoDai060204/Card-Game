@@ -35,3 +35,7 @@ Sáu chân dung trong `Assets/Resources/CrossOverPortraits/` tương ứng sáu 
 Từ gốc repo với .NET SDK 10: `dotnet run --project Tools/Tests/CrossOver/CrossOver.csproj`. Bài này nạp catalog và deck thật, đi qua đúng bảy step, kiểm tra Core đầu trận, đổi lượt và ẩn bài đối phương. Bộ kiểm thử Standard cũ trong lịch sử sử dụng tám step. Catalog hiện có Spirit, Nexus, Magic; Brave và Ultimate có thể biểu diễn trong model hiển thị nhưng chưa có hành vi kết hợp/triệu hồi riêng đã xác minh. Burst hỗ trợ profile sau mất Life với hiệu ứng draw/count khai báo rõ trong dữ liệu; 62 lá hiện có không khai báo profile này.
 
 Items giữ danh sách gốc trong ScriptableObject và thêm các mục Battle Spirits. Icon gốc dùng địa chỉ Addressables, còn icon do catalog Battle Spirits cung cấp dùng bộ nạp ảnh cục bộ. Sáu nhân vật sử dụng bảng Recipes để chọn một trong bốn bộ bài. Độ khó Expert hoặc Standard truyền trực tiếp tới bot; hai nhân vật có thể dùng cùng deck.
+
+### Ảnh thẻ tự thay
+
+Với `artKind: "auto"` (mặc định), PNG vuông hoặc ngang được coi là tranh để ghép khung. Ảnh dọc được giữ nguyên. Đặt `"illustration"` cho tranh dọc chưa có chữ và `"printed"` cho mặt thẻ đã in với tỉ lệ bất thường. Deck Editor, Shop và sân đấu dùng cùng quy tắc. Có sáu khung màu cho mỗi loại Spirit, Nexus và Magic. Chuyển thư mục làm việc của shortcut không đổi vị trí Picture của bản Windows.

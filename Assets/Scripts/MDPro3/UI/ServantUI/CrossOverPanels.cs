@@ -156,7 +156,7 @@ namespace MDPro3.UI.ServantUI
             var image = new Texture2D(2,2);
             if (!image.LoadImage(File.ReadAllBytes(path), true)) { Destroy(image); return null; }
             var id=Path.GetFileNameWithoutExtension(path);
-            if (BattleCatalog.TryGet(id,out var card) && string.Equals(card.artKind,"illustration",StringComparison.OrdinalIgnoreCase) &&
+            if (BattleCatalog.TryGet(id,out var card) && card.NeedsFrame(image.width, image.height) &&
                 string.Equals(BattleCatalog.CardImagePath(id),path,StringComparison.Ordinal))
             {
                 var raw=image;

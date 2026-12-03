@@ -13,7 +13,10 @@ namespace MDPro3
         public static Texture2D Build(BSCardData data, Texture2D illustration)
         {
             const int width = 720, height = 1000;
-            string frameKey = "BattleFrames/" + data.Color.ToString().ToLowerInvariant();
+            string color = data.Color.ToString().ToLowerInvariant();
+            string frameName = data.CardType == BSCardType.Nexus || data.CardType == BSCardType.Magic
+                ? data.CardType.ToString().ToLowerInvariant() + "-" + color : color;
+            string frameKey = "BattleFrames/" + frameName;
             var frame = Resources.Load<Texture2D>(frameKey);
             if (frame == null) throw new InvalidOperationException("Missing card frame: " + frameKey);
             var root = new GameObject("Battle Spirits card camera", typeof(Camera));

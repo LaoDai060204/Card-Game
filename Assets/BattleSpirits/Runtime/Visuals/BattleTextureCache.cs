@@ -85,7 +85,7 @@ namespace MDPro3.BattleSpirits.Visuals
                     {
                         var id = Path.GetFileNameWithoutExtension(entry.path);
                         if (BattleCatalog.TryGet(id,out var definition) &&
-                            string.Equals(definition.artKind,"illustration",StringComparison.OrdinalIgnoreCase) &&
+                            definition.NeedsFrame(texture.width, texture.height) &&
                             string.Equals(entry.path,BattleCatalog.CardImagePath(id),StringComparison.Ordinal))
                         {
                             var raw = texture;

@@ -399,7 +399,7 @@ namespace MDPro3.Utility
             var path = BattleCatalog.CardImagePath(cardId);
             var texture = await LoadBattleTexturePathAsync(path, token);
             if (texture != null && BattleCatalog.TryGet(cardId, out var card) &&
-                string.Equals(card.artKind, "illustration", StringComparison.OrdinalIgnoreCase))
+                card.NeedsFrame(texture.width, texture.height))
             {
                 var source = texture;
                 try { texture = CardBuilderBattleSpirits.Build(new BSCardData(card), source); }

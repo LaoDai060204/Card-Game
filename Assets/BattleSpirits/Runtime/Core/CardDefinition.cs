@@ -15,7 +15,17 @@ namespace MDPro3.BattleSpirits.Core
     {
         public string id = "", nameJa = "", nameEn = "", effectTextJa = "", effectTextEn = "";
         // Set to "illustration" when the external PNG contains art without a printed frame.
-        public string artKind = "printed";
+        public string artKind = "auto";
+
+        /// <summary>Explicit metadata wins. In auto mode a square or landscape asset is an illustration,
+        /// while portrait assets may already contain the printed face and are preserved.</summary>
+        public bool NeedsFrame(int width, int height)
+        {
+            if (width <= 0 || height <= 0) throw new ArgumentOutOfRangeException(nameof(width), "Image dimensions must be positive.");
+            if (string.Equals(artKind, "illustration", StringComparison.OrdinalIgnoreCase)) return true;
+            if (string.Equals(artKind, "printed", StringComparison.OrdinalIgnoreCase)) return false;
+            return width >= height;
+        }
         // Optional data-driven Burst clause. Unspecified cards never receive this effect.
         public bool burstAfterLifeLoss;
         public int burstDraw, burstCountGain;

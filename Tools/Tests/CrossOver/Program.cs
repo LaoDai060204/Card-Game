@@ -44,6 +44,14 @@ internal static class Program
         var cards=JsonSerializer.Deserialize<CardsDatabase>(File.ReadAllText(Path.Combine(root,"Assets/StreamingAssets/BattleSpirits/cards.json")),options).cards;
         var decks=JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"Assets/StreamingAssets/BattleSpirits/starter-decks.json")))
             .RootElement.GetProperty("decks").EnumerateArray().Select(d=>d.GetProperty("cards").EnumerateArray().Select(c=>c.GetString()).ToArray()).ToArray();
+        var art = new CardDefinition();
+        Check(art.NeedsFrame(1024, 1024) && art.NeedsFrame(1600, 900), "Square and landscape art need a frame");
+        Check(!art.NeedsFrame(720, 1000), "Printed portrait face was altered");
+        art.artKind = "printed";
+        Check(!art.NeedsFrame(900, 900), "Explicit printed metadata ignored");
+        art.artKind = "illustration";
+        Check(art.NeedsFrame(720, 1000), "Explicit illustration metadata ignored");
+
         var game=new BattleSpiritsEngine(BattleMatch.Create(cards,decks[0],decks[1]));
         Command(game,0,"opening");Command(game,1,"opening");
         var phases=new[]{ MatchPhase.Start,MatchPhase.Core,MatchPhase.Draw,MatchPhase.Refresh,MatchPhase.Main,MatchPhase.Attack,MatchPhase.End };
