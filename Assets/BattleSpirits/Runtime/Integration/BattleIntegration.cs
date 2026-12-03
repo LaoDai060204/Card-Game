@@ -99,7 +99,8 @@ namespace MDPro3.BattleSpirits
                 var opponent = BattleCatalog.StarterDecks.FirstOrDefault(d => string.Equals(d.name, opponentName, StringComparison.OrdinalIgnoreCase))
                     ?? BattleCatalog.StarterDecks.FirstOrDefault()
                     ?? throw new InvalidDataException("The Battle Spirits opponent decks are missing.");
-                StartSession(session => session.StartSolo(player, opponent, Environment.TickCount & int.MaxValue, Config.Get("DuelPlayerName0", "Player")));
+                StartSession(session => session.StartSolo(player, opponent, Environment.TickCount & int.MaxValue, Config.Get("DuelPlayerName0", "Player"),
+                    opponent.name == "Dark Purple" || opponent.name == "Kamen Rider Ex-Aid" ? MDPro3.BattleSpirits.AI.BotDifficulty.Expert : MDPro3.BattleSpirits.AI.BotDifficulty.Standard));
             });
         }
 

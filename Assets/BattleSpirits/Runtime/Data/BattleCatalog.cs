@@ -56,7 +56,7 @@ namespace MDPro3.BattleSpirits
                         throw new InvalidDataException("Missing or inconsistent persistent numeric ID: " + card.id);
                     newById.Add(card.id, card);
                     newByNumber.Add(number, card);
-                    if (!File.Exists(Path.Combine(root, card.artPath)))
+                    if (!File.Exists(Path.Combine(root, card.artPath)) && !File.Exists(Path.Combine("Picture","Art",card.id+".png")))
                         throw new FileNotFoundException("Card artwork is missing: " + card.id);
                 }
                 foreach (var deck in loadedDecks)

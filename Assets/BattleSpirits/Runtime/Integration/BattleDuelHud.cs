@@ -256,7 +256,7 @@ namespace MDPro3.BattleSpirits
             var local=view?.Players?.FirstOrDefault(player=>player.Index==session.Seat);
             if(local!=null)
             {
-                localDeckCount.text="DECK   "+local.DeckCount+"\\nCOUNT   "+local.Count;
+                localDeckCount.text="DECK   "+local.DeckCount+"\nCOUNT   "+local.Count;
                 if(lastLife!=local.Life) { lastLife=local.Life; Gems(lifeGems,lastLife,true); }
                 int reserve=local.ReserveNormal+(local.ReserveSoul?1:0);
                 if(lastReserve!=reserve) {lastReserve=reserve; Gems(reserveGems,lastReserve,false);}

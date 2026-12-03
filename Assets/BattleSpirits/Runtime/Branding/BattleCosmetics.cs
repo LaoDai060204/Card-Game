@@ -92,15 +92,15 @@ namespace MDPro3.BattleSpirits
             if (items == null) return;
             if (BattleCatalog.Cards.Count == 0) BattleCatalog.Initialize(Application.streamingAssetsPath);
             current = items;
-            items.wallpapers = Clear(items.wallpapers);
-            items.faces = Clear(items.faces);
-            items.protectors = Clear(items.protectors);
-            items.mats = Clear(items.mats);
-            items.frames = Clear(items.frames);
-            items.graves = Clear(items.graves);
-            items.stands = Clear(items.stands);
-            items.mates = Clear(items.mates);
-            items.cases = Clear(items.cases);
+            items.wallpapers = PreserveNative(items.wallpapers);
+            items.faces = PreserveNative(items.faces);
+            items.protectors = PreserveNative(items.protectors);
+            items.mats = PreserveNative(items.mats);
+            items.frames = PreserveNative(items.frames);
+            items.graves = PreserveNative(items.graves);
+            items.stands = PreserveNative(items.stands);
+            items.mates = PreserveNative(items.mates);
+            items.cases = PreserveNative(items.cases);
             entries.Clear();
             cardIds.Clear();
             foreach (var card in BattleCatalog.Cards)
@@ -122,10 +122,10 @@ namespace MDPro3.BattleSpirits
             items.kinds = new List<List<Items.Item>> { items.wallpapers, items.faces, items.frames, items.protectors, items.mats, items.graves, items.stands, items.mates, items.cases };
         }
 
-        private static List<Items.Item> Clear(List<Items.Item> list)
+        private static List<Items.Item> PreserveNative(List<Items.Item> list)
         {
             if (list == null) return new List<Items.Item>();
-            list.Clear();
+            list.RemoveAll(item => entries.ContainsKey(item.id));
             return list;
         }
 
@@ -174,6 +174,8 @@ namespace MDPro3.BattleSpirits
                 default: return Items.ItemType.Unknown;
             }
         }
+
+        public static bool Owns(string code) => int.TryParse(code,out int id) && entries.ContainsKey(id);
 
         public static string ResolveId(string code, Items.ItemType type)
         {

@@ -193,7 +193,7 @@ namespace MDPro3.BattleSpirits
         private void OnCommitted(BattleEvent evt)
         {
             if (disposed || suspended || evt == null) return;
-            if ((evt.Kind == "Attacked" || evt.Kind == "Activated") && arenaHud != null)
+            if ((evt.Kind == "Attacked" || evt.Kind == "Activated" || evt.Kind == "BurstActivated" || evt.Kind == "MagicPlayed") && arenaHud != null)
             {
                 var banner = HudPanel("Battle cut-in", arenaHud.transform,.66f,.12f,.98f,.25f);
                 banner.GetComponent<UnityEngine.UI.Image>().raycastTarget = false;
@@ -439,7 +439,7 @@ namespace MDPro3.BattleSpirits
             finally { loadingActions = false; }
         }
 
-        private void ClosePanel() { if (actionObject != null) actionObject.SetActive(false); }
+        private void ClosePanel() { RestoreTrayLayout(); if (actionObject != null) actionObject.SetActive(false); }
         private void OpenExit() => OpenPanel("exit");
 
         public void ReturnOrClose()

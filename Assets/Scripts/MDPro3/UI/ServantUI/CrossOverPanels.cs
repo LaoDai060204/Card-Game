@@ -149,6 +149,14 @@ namespace MDPro3.UI.ServantUI
             if (string.IsNullOrEmpty(path) || !File.Exists(path)) return null;
             var image = new Texture2D(2,2);
             if (!image.LoadImage(File.ReadAllBytes(path), true)) { Destroy(image); return null; }
+            var id=Path.GetFileNameWithoutExtension(path);
+            if (BattleCatalog.TryGet(id,out var card) && string.Equals(card.artKind,"illustration",StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(BattleCatalog.CardImagePath(id),path,StringComparison.Ordinal))
+            {
+                var raw=image;
+                try { image=CardBuilderBattleSpirits.Build(new BSCardData(card),raw); }
+                finally { Destroy(raw); }
+            }
             textures.Add(image);
             return image;
         }
@@ -349,7 +357,7 @@ namespace MDPro3.UI.ServantUI
             var pad = Gamepad.current;
             if (editor != null && Program.instance.currentServant == Program.instance.deckEditor && Program.instance.currentSubServant == null)
             {
-                if (editor.DeckView.mainCount != previousDeckCount && editor.DeckView.deckLoaded) RedrawDeck();
+                if (editor.DeckView.cards != null && editor.DeckView.cards.Count != previousDeckCount && editor.DeckView.deckLoaded) RedrawDeck();
                 if (pad == null) return;
                 if (pad.buttonNorth.wasPressedThisFrame) ToggleDetail();
                 if (pad.leftShoulder.wasPressedThisFrame) MoveShelf(true,-1);

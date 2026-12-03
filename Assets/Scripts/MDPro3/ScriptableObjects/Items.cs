@@ -135,6 +135,14 @@ namespace MDPro3
             {
                 instance = this;
                 BattleCosmetics.Apply(this);
+                var locale = Language.GetConfig();
+                if (language != locale && File.Exists(Program.PATH_LOCALES + locale + "/IDS/IDS_ITEM.txt")
+                    && File.Exists(Program.PATH_LOCALES + locale + "/IDS/IDS_ITEMDESC.txt")
+                    && File.Exists(Program.PATH_LOCALES + locale + "/IDS/IDS_CATEGORY.txt"))
+                {
+                    language = locale;
+                    Load();
+                }
                 initialized = true;
                 return;
             }
@@ -251,7 +259,7 @@ namespace MDPro3
 
         private string GetName(int code, string mName)
         {
-            if (BattleSpiritsMode.IsEnabled) return string.IsNullOrEmpty(mName) ? STRING_NULL : mName;
+            if (BattleCosmetics.Owns(code.ToString())) return string.IsNullOrEmpty(mName) ? STRING_NULL : mName;
             names.TryGetValue(code, out var returnValue);
             if (string.IsNullOrEmpty(returnValue))
             {
@@ -317,7 +325,7 @@ namespace MDPro3
 
         public string GetWallpaperPath(string code)
         {
-            if (BattleSpiritsMode.IsEnabled) return BattleCosmetics.GetPath(code, ItemType.Wallpaper);
+            if (BattleCosmetics.Owns(code)) return BattleCosmetics.GetPath(code, ItemType.Wallpaper);
             const string DEFAULT_WALLPAPER_PATH = "Wallpaper/Front0001";
 
             if(code == CODE_RANDOM.ToString())
@@ -331,7 +339,7 @@ namespace MDPro3
 
         public string GetSameCode(ItemType type, string mapCode)
         {
-            if (BattleSpiritsMode.IsEnabled) return BattleCosmetics.ResolveId(mapCode, type);
+            if (BattleCosmetics.Owns(mapCode)) return BattleCosmetics.ResolveId(mapCode, type);
             mapCode ??= string.Empty;
             if (mapCode.Length != 7)
                 mapCode = "1090001";
@@ -355,7 +363,7 @@ namespace MDPro3
 
         public string GetAssetPath(string code, ItemType type, int player = 0)
         {
-            if (BattleSpiritsMode.IsEnabled) return BattleCosmetics.GetPath(code, type);
+            if (BattleCosmetics.Owns(code)) return BattleCosmetics.GetPath(code, type);
             if(code == CODE_RANDOM.ToString())
             {
                 var item = GetRandomItem(type);
@@ -417,7 +425,7 @@ namespace MDPro3
         /// <returns></returns>
         public static string GetIconAddress(string id, int size = 0)
         {
-            if (BattleSpiritsMode.IsEnabled) return BattleCosmetics.GetPath(id, ItemType.Unknown);
+            if (BattleCosmetics.Owns(id)) return BattleCosmetics.GetPath(id, ItemType.Unknown);
             if (string.IsNullOrEmpty(id) || id.Length < 3) return PATH_ICON_NONE;
             if (id == CODE_RANDOM.ToString())
                 return PATH_ICON_RANDOM;
@@ -510,7 +518,7 @@ namespace MDPro3
 
         public async UniTask<Sprite> LoadItemIconAsync(string id, ItemType type)
         {
-            if (BattleSpiritsMode.IsEnabled) return BattleCosmetics.LoadIcon(id, type);
+            if (BattleCosmetics.Owns(id)) return BattleCosmetics.LoadIcon(id, type);
             lock (cachedIcons)
                 if (cachedIcons.ContainsKey(id))
                     return cachedIcons[id];
@@ -570,7 +578,7 @@ namespace MDPro3
 
         public async UniTask<Sprite> TryLoadItemIconAsync(string id, ItemType type)
         {
-            if (BattleSpiritsMode.IsEnabled) return BattleCosmetics.LoadIcon(id, type);
+            if (BattleCosmetics.Owns(id)) return BattleCosmetics.LoadIcon(id, type);
             var address = GetIconAddress(id);
             if (!await HasItemIconAddress(address))
                 return null;
@@ -580,7 +588,7 @@ namespace MDPro3
 
         public async UniTask<Sprite> LoadConcreteItemIconAsync(string id, ItemType type, int player = 0)
         {
-            if (BattleSpiritsMode.IsEnabled)
+            if (BattleCosmetics.Owns(id))
             {
                 id = BattleCosmetics.ResolveId(id, type);
                 return BattleCosmetics.LoadIcon(id, type);
@@ -699,7 +707,6 @@ namespace MDPro3
 
         public async UniTask<Sprite> LoadDeckCaseIconAsync(int code, string suffix)
         {
-            if (BattleSpiritsMode.IsEnabled) return null;
             var sprite = await TryLoadAddressableSprite(GetDeckCaseAddress(code, suffix));
             if (sprite != null)
                 return sprite;

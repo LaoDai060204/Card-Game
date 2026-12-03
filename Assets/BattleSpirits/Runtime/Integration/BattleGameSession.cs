@@ -25,6 +25,7 @@ namespace MDPro3.BattleSpirits
         private DeckDefinition localDeck, retryPlayer, retryOpponent;
         private string localName = "Player", retryName;
         private int retrySeed, commandNumber, revision;
+        private BotDifficulty soloDifficulty = BotDifficulty.Expert;
         private bool ready, clientPending, disposed, replaySaved;
         private float nextDecisionTime, clock;
         private IReadOnlyList<BattleCommand> legal = Array.Empty<BattleCommand>();
@@ -66,13 +67,13 @@ namespace MDPro3.BattleSpirits
             ready = clientPending = replaySaved = false; commandNumber = revision = ReplayPosition = 0;
             nextDecisionTime = clock; PresentationBusy = false;
         }
-        public void StartSolo(DeckDefinition player, DeckDefinition opponent, int seed = 2026, string playerName = "Player")
+        public void StartSolo(DeckDefinition player, DeckDefinition opponent, int seed = 2026, string playerName = "Player", BotDifficulty difficulty = BotDifficulty.Expert)
         {
             MainThread();
             var document = BattleReplay.Create(cards, catalogHash, player, opponent, seed, playerName, "Battle Spirits AI");
             var initial = BattleReplay.Simulate(cards, document, 0);
             Clear(); recording = document; match = bindEngine(initial);
-            retryPlayer = BattleReplay.Copy(player); retryOpponent = BattleReplay.Copy(opponent); retrySeed = seed; retryName = playerName;
+            retryPlayer = BattleReplay.Copy(player); retryOpponent = BattleReplay.Copy(opponent); retrySeed = seed; retryName = playerName; soloDifficulty = difficulty;
             Refresh();
         }
         public void StartPuzzle(PuzzleDefinition definition)
@@ -90,7 +91,7 @@ namespace MDPro3.BattleSpirits
             MainThread(); if (PresentationBusy || IsOnline || IsReplay) return false;
             if (Puzzle != null) return ResetPuzzle();
             if (retryPlayer == null || retryOpponent == null) return false;
-            StartSolo(retryPlayer, retryOpponent, retrySeed, retryName); return true;
+            StartSolo(retryPlayer, retryOpponent, retrySeed, retryName, soloDifficulty); return true;
         }
         public bool Send(BattleCommand command, out string error)
         {
@@ -181,7 +182,7 @@ namespace MDPro3.BattleSpirits
             bool automatic = match.State.PendingChoice == null && candidates.Count == 1 && candidates[0].action == "advance" &&
                 (match.State.Phase == MatchPhase.Start || match.State.Phase == MatchPhase.Core || match.State.Phase == MatchPhase.Draw || match.State.Phase == MatchPhase.Refresh || match.State.Phase == MatchPhase.End);
             BattleCommand decision = automatic ? candidates[0] : !IsOnline && actor != Seat
-                ? bot.Choose(match.GetSnapshot(actor), candidates, BotDifficulty.Expert, (recording?.seed ?? Puzzle?.Definition.seed ?? 2026) + commandNumber) : null;
+                ? bot.Choose(match.GetSnapshot(actor), candidates, Puzzle == null ? soloDifficulty : BotDifficulty.Expert, (recording?.seed ?? Puzzle?.Definition.seed ?? 2026) + commandNumber) : null;
             if (decision != null && !Execute(actor, decision, out var error)) { Status = "Battle Spirits decision failed: " + error; Changed?.Invoke(); }
         }
         public void StartHost(int port, DeckDefinition deck, string playerName)

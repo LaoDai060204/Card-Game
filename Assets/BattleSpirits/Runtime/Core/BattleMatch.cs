@@ -135,7 +135,7 @@ namespace MDPro3.BattleSpirits.Core
                 case "attackstep": return TryBeginAttackStep(actor, out error);
                 case "secondmain": return TryBeginSecondMain(actor, out error);
                 case "end": case "endturn": return TryEndTurn(actor, out error);
-                case "activate": if (!RequireAbilityWindow(actor, out error)) return false; if (!EffectActivate(actor, command, out error)) return false; bool wasFlash = IsFlashPhase(State.Phase); QueueEffect(() => CompleteAbility(actor, wasFlash)); return Success(out error);
+                case "activate": if (!RequireAbilityWindow(actor, out error)) return false; if (!EffectActivate(actor, command, out error)) return false; Emit("Activated", actor, command.source, cardId: FindSpirit(command.source)?.Card.id); bool wasFlash = IsFlashPhase(State.Phase); QueueEffect(() => CompleteAbility(actor, wasFlash)); return Success(out error);
                 default: return Fail("Unknown Battle Spirits command: " + command.action, out error);
             }
         }
