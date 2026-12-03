@@ -18,6 +18,7 @@ namespace MDPro3.BattleSpirits.Visuals
         private const float BossDuration = 4.2f;
         private readonly Dictionary<int, BattlePaperActor> actors = new Dictionary<int, BattlePaperActor>();
         private readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
+        private readonly Dictionary<int,Text> spiritBadges = new Dictionary<int,Text>();
         private readonly List<ZoneLabel> labels = new List<ZoneLabel>();
         private readonly List<PlayerVisual> players = new List<PlayerVisual>();
         private readonly Queue<string> committedOrder = new Queue<string>();
@@ -220,7 +221,9 @@ namespace MDPro3.BattleSpirits.Visuals
             }
             var removed = new List<int>();
             foreach (var pair in actors) if (!wanted.Contains(pair.Key)) removed.Add(pair.Key);
-            foreach (var id in removed) { actors[id].Dispose(); actors.Remove(id); pendingSummons.Remove(id); }
+            foreach (var id in removed) {
+                if (spiritBadges.TryGetValue(id,out var oldBadge)) { DestroyOwned(oldBadge.gameObject); spiritBadges.Remove(id); }
+                actors[id].Dispose(); actors.Remove(id); pendingSummons.Remove(id); }
             for (var seat = 0; seat < 2; seat++)
             {
                 LayoutCards(seat, false);
@@ -624,6 +627,24 @@ namespace MDPro3.BattleSpirits.Visuals
 
         private void UpdateLabels()
         {
+            foreach (var actor in actors.Values)
+            {
+                int id = actor.Data.instanceId;
+                if (!spiritBadges.TryGetValue(id,out var badge))
+                {
+                    badge = MakeText("Field stats " + id, overlay.transform, 17);
+                    badge.rectTransform.sizeDelta = new Vector2(220,30);
+                    badge.alignment = TextAnchor.MiddleCenter;
+                    badge.raycastTarget = false;
+                    spiritBadges.Add(id,badge);
+                }
+                var pos = renderCamera.WorldToViewportPoint(actor.LabelPosition);
+                badge.gameObject.SetActive(!IsPresentationBusy && pos.z > 0);
+                badge.rectTransform.anchorMin = badge.rectTransform.anchorMax = new Vector2(pos.x,pos.y);
+                badge.rectTransform.anchoredPosition = Vector2.zero;
+                var card = actor.Data;
+                badge.text = "LV " + card.level + "    " + card.bp + " BP    ◆ " + (card.normalCores + (card.soul ? 1 : 0));
+            }
             if (IsPresentationBusy) return;
             foreach (var label in labels)
             {

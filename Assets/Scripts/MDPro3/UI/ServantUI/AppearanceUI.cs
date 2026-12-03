@@ -323,6 +323,21 @@ namespace MDPro3.UI.ServantUI
         private void MountCosmeticTabs()
         {
             if (transform.Find("SLEEVE") != null) return;
+            var portrait = new GameObject("CrossOver character",typeof(RectTransform),typeof(RawImage));
+            portrait.layer=gameObject.layer; var rect=(RectTransform)portrait.transform;
+            rect.SetParent(transform,false); rect.SetAsFirstSibling();
+            rect.anchorMin=new Vector2(.015f,.12f); rect.anchorMax=new Vector2(.29f,.83f);
+            rect.offsetMin=rect.offsetMax=Vector2.zero;
+            var artwork=portrait.GetComponent<RawImage>();
+            artwork.texture=Resources.Load<Texture2D>("CrossOverPortraits/0");
+            artwork.raycastTarget=false;
+            var grid=ScrollRect.content.GetComponent<GridLayoutGroup>();
+            if(grid!=null && ScrollRect.viewport!=null)
+            {
+                grid.constraint=GridLayoutGroup.Constraint.FixedColumnCount; grid.constraintCount=3;
+                grid.cellSize=new Vector2(Mathf.Max(36,(ScrollRect.viewport.rect.width-grid.padding.horizontal-grid.spacing.x*2)/3),
+                    Mathf.Max(36,(ScrollRect.viewport.rect.height-grid.padding.vertical-grid.spacing.y*3)/4));
+            }
             string[] names = { "SLEEVE", "PLAYMAT", "AVATAR" };
             string[] kinds = { "Protector", "Field", "Face" };
             for (int i = 0; i < names.Length; i++)

@@ -83,6 +83,15 @@ namespace MDPro3.BattleSpirits.Visuals
                     texture = DownloadHandlerTexture.GetContent(entry.request);
                     if (texture != null)
                     {
+                        var id = Path.GetFileNameWithoutExtension(entry.path);
+                        if (BattleCatalog.TryGet(id,out var definition) &&
+                            string.Equals(definition.artKind,"illustration",StringComparison.OrdinalIgnoreCase) &&
+                            string.Equals(entry.path,BattleCatalog.CardImagePath(id),StringComparison.Ordinal))
+                        {
+                            var raw = texture;
+                            try { texture = CardBuilderBattleSpirits.Build(new BSCardData(definition),raw); }
+                            finally { Destroy(raw); }
+                        }
                         texture.name = Path.GetFileName(entry.path);
                         texture.wrapMode = TextureWrapMode.Clamp;
                         texture.filterMode = FilterMode.Bilinear;

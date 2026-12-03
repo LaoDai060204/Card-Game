@@ -45,6 +45,7 @@ namespace MDPro3.Servant
         public override void Select(bool forced = false)
         {
             if (!forced && !UserInput.NeedDefaultSelect()) return;
+            if (condition == Condition.ForSolo) { servantUI?.SelectDefaultSelectable(); return; }
             if (lastSoloItem != null) lastSoloItem.GetSelectable().Select();
             else servantUI?.SelectDefaultSelectable();
         }

@@ -197,7 +197,11 @@ namespace MDPro3.BattleSpirits
             {
                 var banner = HudPanel("Battle cut-in", arenaHud.transform,.66f,.12f,.98f,.25f);
                 banner.GetComponent<UnityEngine.UI.Image>().raycastTarget = false;
-                var caption = HudText("Attack announcement",banner.transform,32,TextAnchor.MiddleCenter);
+                var face = CanvasObject("Character",banner.transform,typeof(RawImage)).GetComponent<RawImage>();
+                HudRect(face.rectTransform,0,0,.34f,1);
+                face.texture = Resources.Load<Texture2D>("CrossOverPortraits/"+(evt.Actor==session.Seat?0:1));
+                face.raycastTarget=false;
+                var caption = HudText("Attack announcement",banner.transform,32,TextAnchor.MiddleRight);
                 caption.text = BattleCatalog.TryGet(evt.CardId,out var definition) ? definition.DisplayName : evt.Kind;
                 HudRect(caption.rectTransform,0,0,1,1);
                 var rect = (RectTransform)banner.transform;
@@ -449,9 +453,20 @@ namespace MDPro3.BattleSpirits
             OpenExit();
         }
 
+        private bool trayLayout;
+        private Vector2 oldMin, oldMax, oldPosition, oldSize, oldContentSize;
+        private void RestoreTrayLayout()
+        {
+            if(!trayLayout || actionShell == null) return;
+            var rect=actionShell.baseRect;
+            rect.anchorMin=oldMin;rect.anchorMax=oldMax;rect.anchoredPosition=oldPosition;rect.sizeDelta=oldSize;
+            actionShell.scrollRect.content.sizeDelta=oldContentSize;
+            trayLayout=false;
+        }
         private void RenderPanel()
         {
             if (actionShell == null || disposed) return;
+            RestoreTrayLayout();
             foreach (var row in rows) { row.SetActive(false); Destroy(row); }
             rows.Clear();
             rowHeight = 0;
@@ -550,12 +565,38 @@ namespace MDPro3.BattleSpirits
             float contentHeight = 25 + rowHeight;
             actionShell.scrollRect.content.sizeDelta = new Vector2(actionShell.scrollRect.content.sizeDelta.x, contentHeight);
             actionShell.baseRect.sizeDelta = new Vector2(actionShell.baseRect.sizeDelta.x, Math.Min(800, contentHeight + 50));
-            actionShell.scrollRect.verticalNormalizedPosition = 1;
+            bool tray = panel == "actions" && view?.PendingChoice != null;
+            actionShell.scrollRect.horizontal = tray;
+            actionShell.scrollRect.vertical = !tray;
+            if (tray)
+            {
+                var shell = actionShell.baseRect;
+                oldMin=shell.anchorMin;oldMax=shell.anchorMax;oldPosition=shell.anchoredPosition;oldSize=shell.sizeDelta;
+                oldContentSize=actionShell.scrollRect.content.sizeDelta;trayLayout=true;
+                shell.anchorMin = new Vector2(.5f,.12f);
+                shell.anchorMax = shell.anchorMin;
+                shell.anchoredPosition = Vector2.zero;
+                shell.sizeDelta = new Vector2(1100,185);
+                var content=actionShell.scrollRect.content;
+                content.sizeDelta = new Vector2(Math.Max(1050,rows.Count*206),125);
+                for(int i=0;i<rows.Count;i++)
+                {
+                    var rect=(RectTransform)rows[i].transform;
+                    rect.anchorMin=rect.anchorMax=new Vector2(0,.5f);
+                    rect.pivot=new Vector2(0,.5f);
+                    rect.anchoredPosition=new Vector2(i*206+4,0);
+                    rect.sizeDelta=new Vector2(196,116);
+                }
+                actionShell.scrollRect.horizontalNormalizedPosition=0;
+            }
+            else actionShell.scrollRect.verticalNormalizedPosition = 1;
             var buttons = rows.Select(r => r.GetComponentInChildren<Button>(true)).Where(b => b != null).ToArray();
             for (int i = 0; i < buttons.Length; i++)
             {
                 var navigation = buttons[i].navigation;
                 navigation.mode = Navigation.Mode.Explicit;
+                navigation.selectOnLeft = tray ? buttons[Math.Max(0,i-1)] : null;
+                navigation.selectOnRight = tray ? buttons[Math.Min(buttons.Length-1,i+1)] : null;
                 navigation.selectOnUp = buttons[Math.Max(0, i - 1)];
                 navigation.selectOnDown = buttons[Math.Min(buttons.Length - 1, i + 1)];
                 buttons[i].navigation = navigation;

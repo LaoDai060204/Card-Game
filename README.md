@@ -1,3 +1,9 @@
+# MDPro3 · Battle Spirits CrossOver
+
+Open the project with Unity **6000.0.24f1** on Windows x64, then open `Assets/Scenes/Boot.unity`. In Addressables Play Mode Script select **Use Asset Database** for source prefabs. The native MDPro3 Servants host the CrossOver interface and seven-step Battle Spirits matches.
+
+Read [the Unity wiring guide](CROSSOVER_UNITY.md) for assets, input, card rendering and Inspector references. The deck catalog contains 62 reviewed cards in four example decks. Core, duel presentation, replay and LAN were adapted from the repository's Battle Spirits integration at fbffa9d14. The notes below document the English MDPro3 baseline.
+
 ## MDPro3
 
 A new version of YGOPro in Unity with MasterDuel Assets.

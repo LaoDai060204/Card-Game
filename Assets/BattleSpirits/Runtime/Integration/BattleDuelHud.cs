@@ -11,6 +11,22 @@ namespace MDPro3.BattleSpirits
     public sealed partial class BattleDuelUI
     {
         private CanvasGroup arenaHud;
+        private Text localDeckCount, resultTitle;
+        private GameObject resultPanel;
+        private RectTransform lifeGems, reserveGems;
+        private int lastLife=-1,lastReserve=-1;
+        private void Gems(RectTransform parent,int count,bool diamond)
+        {
+            for(int i=0;i<parent.childCount;i++) parent.GetChild(i).gameObject.SetActive(i<count);
+            for(int i=parent.childCount;i<count && i<16;i++)
+            {
+                var gem=HudText(diamond?"Life":"Reserve",parent,24,TextAnchor.MiddleCenter);
+                gem.text=diamond?"◆":"⬢";
+                gem.color=diamond?new Color32(0,240,255,255):new Color32(255,215,0,255);
+                float x=(i%8)*.125f, y=i/8==0?.48f:0;
+                HudRect(gem.rectTransform,x,y,x+.12f,y+.52f);
+            }
+        }
         private Text arenaStatus, phaseTitle, advanceCaption;
         private readonly Text[] playerNames = new Text[2], playerStats = new Text[2], stepLabels = new Text[7];
         private Button advanceButton, legalButton;
@@ -110,6 +126,13 @@ namespace MDPro3.BattleSpirits
                 playerStats[side] = HudText("Public counters", plate.transform, 21);
                 HudRect(playerStats[side].rectTransform, .06f, .06f, .96f, .64f);
             }
+            var counters=HudPanel("Deck and Count",hud.transform,.82f,.78f,.99f,.94f);
+            localDeckCount=HudText("DECK COUNT",counters.transform,24,TextAnchor.MiddleCenter);
+            HudRect(localDeckCount.rectTransform,0,0,1,1);
+            var pools=HudPanel("Life diamonds and reserve cores",hud.transform,.012f,.18f,.204f,.275f);
+            lifeGems=CanvasObject("Life",pools.transform).GetComponent<RectTransform>();
+            reserveGems=CanvasObject("Reserve",pools.transform).GetComponent<RectTransform>();
+            HudRect(lifeGems,0,.5f,1,1); HudRect(reserveGems,0,0,1,.5f);
             var phase = HudPanel("Turn steps", hud.transform, .012f, .27f, .204f, .82f);
             phaseTitle = HudText("Turn and decision", phase.transform, 23);
             HudRect(phaseTitle.rectTransform, .06f, .85f, .94f, .99f);
@@ -230,6 +253,25 @@ namespace MDPro3.BattleSpirits
                 prompt = "VICTORY     RANK +18     ·     " + PlayerPrefs.GetInt("CrossOver.Rank");
             }
             arenaStatus.text = prompt;
+            var local=view?.Players?.FirstOrDefault(player=>player.Index==session.Seat);
+            if(local!=null)
+            {
+                localDeckCount.text="DECK   "+local.DeckCount+"\\nCOUNT   "+local.Count;
+                if(lastLife!=local.Life) { lastLife=local.Life; Gems(lifeGems,lastLife,true); }
+                int reserve=local.ReserveNormal+(local.ReserveSoul?1:0);
+                if(lastReserve!=reserve) {lastReserve=reserve; Gems(reserveGems,lastReserve,false);}
+            }
+            bool ended=view!=null && view.Phase==MatchPhase.GameOver;
+            if(ended && resultPanel==null)
+            {
+                resultPanel=HudPanel("Match result",arenaHud.transform,.21f,.26f,.79f,.76f);
+                resultTitle=HudText("Result",resultPanel.transform,54,TextAnchor.MiddleCenter);
+                HudRect(resultTitle.rectTransform,.06f,.36f,.94f,.90f);
+                HudButton("Return",resultPanel.transform,"RETURN",.30f,.09f,.70f,.28f,ReturnOrClose);
+            }
+            if(resultPanel!=null) resultPanel.SetActive(ended);
+            if(ended) resultTitle.text=view.WinnerIndex==session.Seat
+                ? (session.VictoryRankAwarded?"VICTORY   +18":"VICTORY") : "DEFEAT";
             legalButton.interactable = CanPlay;
             advanceButton.interactable = session?.IsReplay == true || CanPlay;
             advanceCaption.text = session?.IsReplay == true ? "Next replay action" :

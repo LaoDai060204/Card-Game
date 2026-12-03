@@ -36,7 +36,7 @@ namespace MDPro3.BattleSpirits
         private static void StartSession(Action<BattleGameSession> start)
         {
             EnsureReady();
-            var next = new BattleGameSession(BattleCatalog.Cards, StorageRoot);
+            var next = new BattleGameSession(BattleCatalog.Cards, StorageRoot, MDPro3.Duel.DuelEngineFactory.Bind);
             try { start(next); EnsureDuelHost(); }
             catch { next.Dispose(); throw; }
             // Validate and initialize the candidate before releasing a live match or
@@ -87,10 +87,7 @@ namespace MDPro3.BattleSpirits
         private static void OpenDuel()
         {
             EnsureDuelHost();
-            if (program.currentServant != duel)
-                duel.returnServant = program.currentServant ?? program.menu;
-            duel.Bind(Current);
-            program.ShiftToServant(duel);
+            program.ocgcore.OpenBattleSession(duel, Current);
         }
 
         public static bool StartSolo(string deckPathOrName, string opponentName = null)

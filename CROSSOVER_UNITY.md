@@ -17,8 +17,10 @@ Chọn Windows x64 và mở `Assets/Scenes/Boot.unity`. Dùng Addressables Play 
 | Appearance | `Assets/Scripts/MDPro3/UI/ServantUI/AppearanceUI.cs` và prefab cùng tên. Sleeve, Playmat và Avatar dùng lần lượt các danh sách Protector, Field, Face của Items. |
 | Deck | `DeckEditorUI.cs`, `DeckSelectorUI.cs` trong cùng thư mục và hai prefab tương ứng. DeckView và CardDetailView phải giữ tham chiếu ElementObjectManager gốc. Hai dải bài chuyển trang qua LB/RB, ZL/ZR. Chọn lá ở dải trên để thêm, dải dưới để bỏ. Y xem chi tiết. |
 | Shop | `Assets/Scripts/MDPro3/UI/ServantUI/OnlineServantUI.cs`, prefab OnlineServantUI. Tab dùng tham chiếu ToggleMyCard và PageMyCard. Mỗi lần mở lấy năm lá từ set đang chọn. Số bản nhận được lưu cục bộ dưới CrossOver.Collection. |
-| HUD | Prefab `Assets/Prefabs/ServantUI/OcgCoreUI.prefab`; mã hiển thị ở `Assets/BattleSpirits/Runtime/Integration/BattleDuelHud.cs` và `BattleDuelUI.cs`. Rank ghi ở PlayerPrefs CrossOver.Rank. Replay và Puzzle không cấp điểm. |
+| HUD | Prefab `Assets/Prefabs/ServantUI/OcgCoreUI.prefab`; mã hiển thị ở `Assets/BattleSpirits/Runtime/Integration/BattleDuelHud.cs` và `Assets/Scripts/MDPro3/UI/ServantUI/BattleDuelUI.cs`. Rank ghi ở PlayerPrefs CrossOver.Rank. Replay và Puzzle không cấp điểm. |
 | Giao diện dùng chung | `Assets/Scripts/MDPro3/UI/ServantUI/CrossOverPanels.cs` tạo các control dưới prefab sở hữu chúng. Giữ EventSystem/Input System của Main và các action Submit/Cancel gốc. |
+
+Sáu chân dung trong `Assets/Resources/CrossOverPortraits/` tương ứng sáu nhân vật trong PDF. Sáu đối thủ chia sẻ bốn công thức deck đã kiểm tra. Chỉnh liên kết ở bảng Recipes trong CrossOverPanels. Unity Editor tự bổ sung mặt bài còn thiếu vào Picture/Art từ StreamingAssets, gồm chuyển JPG sang PNG. Menu Tools → Battle Spirits → Install missing external pictures chạy lại bước này, giữ ảnh người dùng đã thay.
 
 ## Kiểm tra trong Unity
 
@@ -27,3 +29,7 @@ Chọn Windows x64 và mở `Assets/Scenes/Boot.unity`. Dùng Addressables Play 
 3. Trong Online, mở tab Booster Shop, đổi set và lật năm lá. Thắng một trận, kiểm tra rank chỉ cộng một lần. Mở replay và xác nhận rank giữ nguyên.
 4. Thử một PNG đã in, sau đó thử bản ghi khai báo illustration để xác minh thứ tự khung, art và TMP trong chính URP 17.0.3.
 5. Kiểm tra lại trên Windows x64 với gamepad vật lý, Unity Play, Addressables build và IL2CPP. Các bước này cần chạy trên máy có Unity Editor.
+
+## Kiểm tra luật độc lập
+
+Từ gốc repo với .NET SDK 10: `dotnet run --project Tools/Tests/CrossOver/CrossOver.csproj`. Bài này nạp catalog và deck thật, đi qua đúng bảy step, kiểm tra Core đầu trận, đổi lượt và ẩn bài đối phương. Bộ kiểm thử Standard cũ trong lịch sử sử dụng tám step. Catalog hiện có Spirit, Nexus, Magic; Brave và Ultimate có thể biểu diễn trong model hiển thị nhưng chưa có hành vi kết hợp/triệu hồi riêng đã xác minh. Burst hỗ trợ profile sau mất Life với hiệu ứng draw/count khai báo rõ trong dữ liệu; 62 lá hiện có không khai báo profile này.

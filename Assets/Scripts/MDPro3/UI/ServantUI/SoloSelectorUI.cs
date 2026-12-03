@@ -113,6 +113,17 @@ namespace MDPro3.UI.ServantUI
             if (panel.gameObject.activeSelf) panel.FreeBattle();
         }
 
+        public override void SelectDefaultSelectable()
+        {
+            var start = transform.Find("CrossOver Free Battle/FREE BATTLE/START BATTLE");
+            if(start != null && start.gameObject.activeInHierarchy)
+            {
+                start.GetComponent<Button>().Select();
+                return;
+            }
+            base.SelectDefaultSelectable();
+        }
+
         public void Print()
         {
             pendingTasks = new List<string[]>();

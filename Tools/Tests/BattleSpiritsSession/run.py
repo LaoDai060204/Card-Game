@@ -20,6 +20,7 @@ with tempfile.TemporaryDirectory(prefix="bs-session-") as work:
     for directory in ("Core", "AI", "Puzzles"):
         sources += sorted((root / "Assets/BattleSpirits/Runtime" / directory).glob("*.cs"))
     sources += [root / "Assets/BattleSpirits/Runtime/Integration" / name for name in ("BattleGameSession.cs", "BattleLanTransport.cs", "BattleReplay.cs")]
+    sources += [root / "Assets/Scripts/MDPro3/Duel" / name for name in ("IDuelEngine.cs", "BattleSpiritsEngine.cs")]
     sources += [Path(__file__).with_name("Program.cs")]
     newtonsoft = version / "Newtonsoft.Json.dll"
     response = work / "compile.rsp"

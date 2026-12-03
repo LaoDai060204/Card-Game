@@ -24,6 +24,14 @@ namespace MDPro3.Servant
     public class OcgCore : Servant
     {
 
+        internal void OpenBattleSession(MDPro3.BattleSpirits.BattleDuelServant view, MDPro3.BattleSpirits.BattleGameSession session)
+        {
+            var program = Program.instance;
+            if (program.currentServant != view) view.returnServant = program.currentServant ?? program.menu;
+            view.Bind(session);
+            program.ShiftToServant(view);
+        }
+
         public DuelBGManager DuelBGManager => messageDispatcher.duel.duelBGManager;
         public List<GameObject> AllGameObjects => messageDispatcher.duel.duelBGManager.allGameObjects;
         public List<PlaceSelector> Places => messageDispatcher.duel.duelBGManager.places;

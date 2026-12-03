@@ -21,11 +21,14 @@ namespace MDPro3.UI.ServantUI
         private readonly List<Texture2D> textures = new List<Texture2D>();
         private RectTransform page;
         private int selected;
+        private static readonly string[] Opponents = {"Toya","Fiery Duelist","Techwear Duelist","Shadow Duelist","Tactical Duelist","Prismatic Duelist"};
+        private static readonly int[] Recipes = {3,0,2,1,2,3};
+        private static Texture2D Character(int slot) => Resources.Load<Texture2D>("CrossOverPortraits/"+slot);
         private bool shop;
         private string[] packs;
         private TMP_Text summary;
         private RawImage portrait;
-        private Texture2D currentPortrait;
+        
         private Button primary;
         private DeckEditorUI editor;
         private int catalogPage, deckPage, focusId;
@@ -50,17 +53,42 @@ namespace MDPro3.UI.ServantUI
             currentDeck=key; Begin(key);
             var cards=deck.Main.Select(code=> BattleCatalog.TryGet(code,out var card)?card:null)
                 .Where(card=>card!=null).ToArray();
+            Equipment(key,deck.Case,deck.Protector,deck.Field);
             if(cards.Length==0)return;
             float avg=(float)cards.Average(c=>c.cost);
-            int spirits=cards.Count(c=>c.IsSpirit), skills=cards.Count(c=>!string.IsNullOrWhiteSpace(c.effectTextEn));
-            Bar("Cost Balance  "+avg.ToString("0.0"),avg/Math.Max(1,cards.Max(c=>c.cost)),.65f);
-            Bar("Card Balance  "+spirits+" Spirits",(float)spirits/cards.Length,.43f);
-            Bar("Skill Balance  "+skills+" with effects",(float)skills/cards.Length,.21f);
+            int spirits=cards.Count(c=>c.IsSpirit), skills=cards.Count(c=>!string.IsNullOrWhiteSpace(c.effectTextEn) && c.effectTextEn != "No printed effects.");
+            Bar("Cost Balance  "+avg.ToString("0.0"),avg/Math.Max(1,cards.Max(c=>c.cost)),.73f);
+            Bar("Card Balance  "+spirits+" Spirits",(float)spirits/cards.Length,.62f);
+            Bar("Skill Balance  "+skills+" with effects",(float)skills/cards.Length,.51f);
+        }
+        private void Equipment(string deckName,int box,int sleeve,int mat)
+        {
+            var map=Rect(page,"Equipment diagram",.03f,.015f,.97f,.47f);
+            string[] labels={"Deck case","Deck name","Character","Sleeve","Playmat"};
+            Texture[] images={
+                BattleCosmetics.LoadTexture(BattleCosmetics.GetPath(box.ToString(),Items.ItemType.Case)),
+                null,Character(0),BattleCosmetics.LoadTexture(BattleCosmetics.GetPath(sleeve.ToString(),Items.ItemType.Protector)),
+                BattleCosmetics.LoadTexture(BattleCosmetics.GetPath(mat.ToString(),Items.ItemType.Mat))
+            };
+            for(int i=0;i<labels.Length;i++)
+            {
+                float y=.82f-i*.19f;
+                var source=Rect(map,labels[i]+" preview",.03f,y,.40f,y+.16f);
+                if(images[i]!=null)
+                {
+                    var image=source.gameObject.AddComponent<RawImage>();
+                    image.texture=images[i]; image.raycastTarget=false;
+                }
+                else Text(source,i==1?deckName:(i==0?box.ToString():labels[i]),18);
+                var line=Rect(map,"Connector",.40f,y+.075f,.57f,y+.085f).gameObject.AddComponent<Image>();
+                line.color=i==0?Gold:Cyan;line.raycastTarget=false;
+                Text(Rect(map,"Equipment label",.57f,y,.98f,y+.16f),labels[i],20);
+            }
         }
         private void Bar(string caption,float value,float y)
         {
-            Text(Rect(page,"Metric",.06f,y+.06f,.94f,y+.2f),caption,25);
-            Rect(page,"Bar",.08f,y,.08f+.84f*Mathf.Clamp01(value),y+.045f).gameObject.AddComponent<Image>().color=Gold;
+            Text(Rect(page,"Metric",.06f,y+.018f,.94f,y+.10f),caption,25);
+            Rect(page,"Bar",.08f,y,.08f+.84f*Mathf.Clamp01(value),y+.016f).gameObject.AddComponent<Image>().color=Gold;
         }
 
         internal static CrossOverPanels Mount(Transform parent, string title)
@@ -94,7 +122,7 @@ namespace MDPro3.UI.ServantUI
         internal static Button ActionButton(Transform parent, string caption, float x, float y, float right, float top, Action click, Color color)
         {
             var r = Rect(parent, caption, x,y,right,top);
-            var image = r.gameObject.AddComponent<Image>();
+            var image = r.gameObject.AddComponent<CrossOverPlate>();
             image.color = Color.Lerp(Navy, color, .24f);
             var outline = r.gameObject.AddComponent<Outline>();
             outline.effectColor = color; outline.effectDistance = new Vector2(2,-2);
@@ -111,6 +139,8 @@ namespace MDPro3.UI.ServantUI
             ReleaseArt();
             page = Rect(transform, title, 0,0,1,1);
             page.gameObject.AddComponent<Image>().color = Navy;
+            var lattice=Rect(page,"Triangular lattice",0,0,1,1).gameObject.AddComponent<CrossOverLattice>();
+            lattice.color=new Color32(0,240,255,23); lattice.raycastTarget=false;
             Text(Rect(page,"Title",.04f,.87f,.95f,.98f),title,50);
         }
 
@@ -126,7 +156,7 @@ namespace MDPro3.UI.ServantUI
         private void ReleaseArt()
         {
             foreach (var item in textures) if (item != null) Destroy(item);
-            textures.Clear(); currentPortrait = null;
+            textures.Clear();
         }
         private void OnDestroy() => ReleaseArt();
 
@@ -137,29 +167,31 @@ namespace MDPro3.UI.ServantUI
             portrait = Rect(page,"Opponent portrait",.05f,.25f,.37f,.86f).gameObject.AddComponent<RawImage>();
             portrait.raycastTarget = false;
             summary = Text(Rect(page,"Deck and difficulty",.03f,.08f,.39f,.25f),"",30);
+            // Six character slots may share a legal 40-card recipe.
             var palette = new[] { Color.red, new Color(.75f,.3f,1), Color.green, Color.yellow, Color.blue, Color.white };
-            for (int i=0; i<bots.Count && i<6; i++)
+            for (int i=0; i<Opponents.Length && bots.Count>0; i++)
             {
                 int index = i;
                 float x = .42f + (i%3)*.185f, y = .52f - (i/3)*.23f;
-                ActionButton(page,bots[i].name,x,y,x+.17f,y+.20f,() => SelectBot(index),palette[i]);
+                string title = Opponents[index];
+                var tile=ActionButton(page,title,x,y,x+.17f,y+.20f,() => SelectBot(index),palette[i]);
+                var tilePortrait=Rect(tile.transform,"Portrait",.10f,.23f,.90f,.98f).gameObject.AddComponent<RawImage>();
+                tilePortrait.texture=Character(index); tilePortrait.raycastTarget=false;
+                var label=tile.GetComponentInChildren<TMP_Text>(); label.rectTransform.anchorMax=new Vector2(.97f,.25f);
             }
             primary = ActionButton(page,"START BATTLE",.62f,.06f,.96f,.19f,
-                () => Program.instance.solo.StartAIForSolo(selected,false),Gold);
+                () => Program.instance.solo.StartAIForSolo(Recipes[selected] % SoloSelector.bots.Count,false),Gold);
             primary.interactable = bots.Count > 0;
-            if (primary.interactable) { SelectBot(Mathf.Clamp(selected,0,bots.Count-1)); primary.Select(); }
+            if (primary.interactable) { SelectBot(Mathf.Clamp(selected,0,Opponents.Length-1)); primary.Select(); }
         }
 
         private void SelectBot(int index)
         {
             selected = index;
-            var bot = SoloSelector.bots[index];
-            summary.text = bot.name + "\n" + (bot.flags.Contains("Expert") ? "★★★★★" : "★★★☆☆");
-            if (currentPortrait != null) { textures.Remove(currentPortrait); Destroy(currentPortrait); }
-            var id = BattleCatalog.GetCardId(bot.main0);
-            currentPortrait = ReadArt(BattleCatalog.StandeePath(id) ?? BattleCatalog.CardImagePath(id));
-            portrait.texture = currentPortrait;
-            portrait.color = currentPortrait == null ? Color.clear : Color.white;
+            var bot = SoloSelector.bots[Recipes[index] % SoloSelector.bots.Count];
+            summary.text = Opponents[index] + "\n" + bot.name + "\n" + (bot.flags.Contains("Expert") ? "★★★★★" : "★★★☆☆");
+            portrait.texture = Character(index);
+            portrait.color = Color.white;
         }
 
         internal void BoosterShop()
@@ -234,12 +266,27 @@ namespace MDPro3.UI.ServantUI
             float y = collection ? .52f : .11f;
             ActionButton(page,"‹",.005f,y,.045f,y+.27f,()=>MoveShelf(collection,-1),Cyan);
             ActionButton(page,"›",.955f,y,.995f,y+.27f,()=>MoveShelf(collection,1),Cyan);
-            for (int i=0;i<perPage && index*perPage+i<codes.Count;i++)
+            var viewport=Rect(page,collection?"All cards viewport":"Deck viewport",.05f,y,.95f,y+.29f);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            var inputSurface=viewport.gameObject.AddComponent<Image>();
+            inputSurface.color=Color.clear;
+            var scroll=viewport.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport=viewport;
+            scroll.horizontal=true; scroll.vertical=false;
+            scroll.movementType=ScrollRect.MovementType.Clamped;
+            int slots=Math.Max(perPage,codes.Count);
+            var strip=Rect(viewport,"Cards",0,0,(float)slots/perPage,1);
+            strip.pivot=new Vector2(0,.5f);
+            scroll.content=strip;
+            var faces=new RawImage[codes.Count];
+            var definitions=new CardDefinition[codes.Count];
+            for(int i=0;i<codes.Count;i++)
             {
-                int code = codes[index*perPage+i];
-                if (!BattleCatalog.TryGet(code,out var card)) continue;
-                float x=.05f+i*.113f;
-                var btn=ActionButton(page,card.DisplayName,x,y,x+.108f,y+.29f,()=>
+                int code=codes[i];
+                if(!BattleCatalog.TryGet(code,out var card)) continue;
+                definitions[i]=card;
+                float x=(float)i/slots;
+                var btn=ActionButton(strip,card.DisplayName,x,.01f,x+.97f/slots,.99f,()=>
                 {
                     focusId=code;
                     var native=MDPro3.Duel.YGOSharp.CardsManager.Get(code);
@@ -247,9 +294,29 @@ namespace MDPro3.UI.ServantUI
                     RedrawDeck();
                 },collection?Cyan:Gold);
                 var art=Rect(btn.transform,"Face",.02f,.02f,.98f,.98f).gameObject.AddComponent<RawImage>();
-                art.texture=ReadArt(BattleCatalog.CardImagePath(card.id)); art.raycastTarget=false;
+                art.raycastTarget=false; art.color=Color.clear; faces[i]=art;
                 btn.gameObject.AddComponent<CrossOverFocus>().OnFocus=()=>focusId=code;
             }
+            void Visible(float normalized)
+            {
+                int first=Mathf.FloorToInt(Mathf.Clamp01(normalized)*Math.Max(0,codes.Count-perPage));
+                for(int i=0;i<faces.Length;i++)
+                {
+                    var face=faces[i]; if(face==null)continue;
+                    if(i<first-1||i>first+perPage)
+                    {
+                        if(face.texture is Texture2D old) { face.texture=null; textures.Remove(old); Destroy(old); }
+                        face.color=Color.clear; continue;
+                    }
+                    if(face.texture==null) face.texture=ReadArt(BattleCatalog.CardImagePath(definitions[i].id));
+                    face.color=face.texture==null?Color.clear:Color.white;
+                }
+            }
+            Canvas.ForceUpdateCanvases();
+            float position=codes.Count<=perPage?0:Mathf.Clamp01((float)(index*perPage)/(codes.Count-perPage));
+            scroll.horizontalNormalizedPosition=position;
+            Visible(position);
+            scroll.onValueChanged.AddListener(v=>Visible(v.x));
             return index;
         }
 

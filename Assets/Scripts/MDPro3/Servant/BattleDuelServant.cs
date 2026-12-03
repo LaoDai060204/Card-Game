@@ -25,7 +25,8 @@ namespace MDPro3.BattleSpirits
             var instance = servantUI.gameObject;
             // Do not edit the shared prefab or invoke OcgCoreUI.Initialize/ShowEvent.
             BattleDuelUI.DisableLegacyInstance(instance);
-            servantUI = instance.AddComponent<BattleDuelUI>();
+            servantUI = instance.GetComponent<BattleDuelUI>();
+            if (servantUI == null) servantUI = instance.AddComponent<BattleDuelUI>(); // Older cached bundle.
             servantUI.Initialize(this);
             ((BattleDuelUI)servantUI).Bind(session);
             if (!string.IsNullOrEmpty(pendingPreview))
