@@ -7,7 +7,7 @@ using MDPro3.BattleSpirits.Core;
 using MDPro3.Servant;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace MDPro3.UI.ServantUI
@@ -34,6 +34,12 @@ namespace MDPro3.UI.ServantUI
         private int catalogPage, deckPage, focusId;
         private RectTransform details;
         private int previousDeckCount = -1;
+        private bool focusedCollection = true;
+        private int focusedIndex;
+        private Button shelfSelection;
+        internal bool DetailOpen => details != null && details.gameObject.activeSelf;
+        internal void SelectShelf() => shelfSelection?.Select();
+        internal void SelectShop() => primary?.Select();
         private DeckSelectorUI selector;
         private string currentDeck;
         internal void WatchDeck(DeckSelectorUI owner)
@@ -222,6 +228,7 @@ namespace MDPro3.UI.ServantUI
 
         private void OpenPack()
         {
+            if (!shop) return;
             var pool = BattleCatalog.Cards.Where(c => c.setId == packs[selected]).ToArray();
             if (pool.Length == 0) return;
             shop = false; Begin("PACK OPENING");
@@ -249,11 +256,14 @@ namespace MDPro3.UI.ServantUI
             var root = (RectTransform)transform;
             root.anchorMin = new Vector2(.01f,.1f);
             root.anchorMax = new Vector2(.99f,.86f);
+            focusedCollection = true;
+            focusedIndex = catalogPage * 8;
             RedrawDeck();
         }
 
         private void RedrawDeck()
         {
+            shelfSelection = null;
             Begin("ALL CARDS");
             var codes = editor.DeckView.cards == null ? new List<int>() : editor.DeckView.GetAllCardCodes();
             previousDeckCount = codes.Count;
@@ -264,6 +274,7 @@ namespace MDPro3.UI.ServantUI
             details = Rect(page,"Card details",0,.1f,.33f,.98f);
             details.gameObject.AddComponent<Image>().color = Navy;
             details.gameObject.SetActive(false);
+            SelectShelf();
         }
 
         private int Shelf(List<int> codes, int index, bool collection)
@@ -303,7 +314,24 @@ namespace MDPro3.UI.ServantUI
                 },collection?Cyan:Gold);
                 var art=Rect(btn.transform,"Face",.02f,.02f,.98f,.98f).gameObject.AddComponent<RawImage>();
                 art.raycastTarget=false; art.color=Color.clear; faces[i]=art;
-                btn.gameObject.AddComponent<CrossOverFocus>().OnFocus=()=>focusId=code;
+                int slot = i;
+                if (collection == focusedCollection && slot == Mathf.Clamp(focusedIndex, 0, codes.Count-1)) shelfSelection = btn;
+                btn.gameObject.AddComponent<CrossOverFocus>().OnFocus = () =>
+                {
+                    focusId = code;
+                    focusedIndex = slot;
+                    focusedCollection = collection;
+                    shelfSelection = btn;
+                    if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == btn.gameObject && codes.Count > perPage)
+                    {
+                        int first = Mathf.RoundToInt(scroll.horizontalNormalizedPosition * (codes.Count - perPage));
+                        if (slot < first || slot >= first + perPage)
+                        {
+                            int visibleStart = Mathf.Clamp(slot < first ? slot : slot - perPage + 1, 0, codes.Count - perPage);
+                            scroll.horizontalNormalizedPosition = (float)visibleStart / (codes.Count - perPage);
+                        }
+                    }
+                };
             }
             void Visible(float normalized)
             {
@@ -330,45 +358,75 @@ namespace MDPro3.UI.ServantUI
 
         private void MoveShelf(bool collection,int delta)
         {
-            if(collection) catalogPage+=delta; else deckPage+=delta;
+            int count = collection ? BattleCatalog.Cards.Count : previousDeckCount;
+            int next = Mathf.Clamp((collection ? catalogPage : deckPage) + delta, 0, Mathf.Max(0, (count - 1) / 8));
+            focusedCollection = collection || count == 0;
+            focusedIndex = count == 0 ? catalogPage * 8 : next * 8;
+            if(collection) catalogPage=next; else deckPage=next;
             RedrawDeck();
         }
 
         private void ToggleDetail()
         {
-            if(details.gameObject.activeSelf) { details.gameObject.SetActive(false); return; }
+            if(DetailOpen) { details.gameObject.SetActive(false); SelectShelf(); return; }
             if(!BattleCatalog.TryGet(focusId,out var card)) card=BattleCatalog.Cards.FirstOrDefault();
             if(card==null)return;
             details.gameObject.SetActive(true);
-            var view=editor.CardDetailView;
-            if(view!=null)
+            if (editor.CardDetailView != null)
             {
-                view.gameObject.SetActive(true);
-                editor.ShowDetail(MDPro3.Duel.YGOSharp.CardsManager.Get(card.numericId));
+                var inspector = details.GetComponentInChildren<CardDetailView>(true);
+                if (inspector == null)
+                {
+                    inspector = Instantiate(editor.CardDetailView, details, false);
+                    var rect = (RectTransform)inspector.transform;
+                    rect.anchorMin = Vector2.zero;
+                    rect.anchorMax = Vector2.one;
+                    rect.offsetMin = rect.offsetMax = Vector2.zero;
+                    rect.localScale = Vector3.one;
+                }
+                inspector.gameObject.SetActive(true);
+                inspector.ShowCard(MDPro3.Duel.YGOSharp.CardsManager.Get(card.numericId));
+                return;
             }
             var label=details.GetComponentInChildren<TMP_Text>();
             if(label==null) label=Text(Rect(details,"Inspection",.04f,.05f,.96f,.95f),"",27);
-            label.text=card.DisplayName+"\\n"+card.id+"\\n"+card.effectTextEn;
+            label.text=card.DisplayName+"\n"+card.id+"\n"+card.effectTextEn;
         }
 
         private void Update()
         {
             if(selector!=null) { Balance(); return; }
-            var pad = Gamepad.current;
-            if (editor != null && Program.instance.currentServant == Program.instance.deckEditor && Program.instance.currentSubServant == null)
+            if (editor != null && editor.DeckView.deckLoaded && editor.DeckView.cards != null &&
+                editor.DeckView.cards.Count != previousDeckCount) RedrawDeck();
+        }
+
+        internal bool HandleDeckInput()
+        {
+            if (editor == null || !isActiveAndEnabled) return false;
+            if (UserInput.WasGamepadButtonNorthPressed || (DetailOpen && UserInput.WasCancelPressed)) ToggleDetail();
+            else if (DetailOpen) return true;
+            else if (UserInput.WasLeftShoulderPressed) MoveShelf(true,-1);
+            else if (UserInput.WasRightShoulderPressed) MoveShelf(true,1);
+            else if (UserInput.WasLeftTriggerPressed) MoveShelf(false,-1);
+            else if (UserInput.WasRightTriggerPressed) MoveShelf(false,1);
+            else return false;
+            return true;
+        }
+
+        internal bool HandleShopInput()
+        {
+            if (packs == null || packs.Length == 0 || !isActiveAndEnabled) return false;
+            if (!shop)
             {
-                if (editor.DeckView.cards != null && editor.DeckView.cards.Count != previousDeckCount && editor.DeckView.deckLoaded) RedrawDeck();
-                if (pad == null) return;
-                if (pad.buttonNorth.wasPressedThisFrame) ToggleDetail();
-                if (pad.leftShoulder.wasPressedThisFrame) MoveShelf(true,-1);
-                if (pad.rightShoulder.wasPressedThisFrame) MoveShelf(true,1);
-                if (pad.leftTrigger.wasPressedThisFrame) MoveShelf(false,-1);
-                if (pad.rightTrigger.wasPressedThisFrame) MoveShelf(false,1);
-                return;
+                if (!UserInput.WasCancelPressed && !UserInput.MouseRightDown) return false;
+                BoosterShop();
+                return true;
             }
-            if (!shop || packs == null || packs.Length == 0 || pad == null) return;
-            int delta = pad.leftShoulder.wasPressedThisFrame ? -1 : pad.rightShoulder.wasPressedThisFrame ? 1 : 0;
-            if (delta != 0) { selected=(selected+delta+packs.Length)%packs.Length; BoosterShop(); }
+            int delta = UserInput.WasLeftShoulderPressed ? -1 : UserInput.WasRightShoulderPressed ? 1 : 0;
+            if (delta == 0) return false;
+            selected = (selected + delta + packs.Length) % packs.Length;
+            BoosterShop();
+            return true;
         }
     }
 

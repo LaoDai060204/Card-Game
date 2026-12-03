@@ -124,6 +124,8 @@ namespace MDPro3.Servant
             if (!NeedResponseInput())
                 return;
 
+            if (GetUI<DeckEditorUI>().Shelves?.HandleDeckInput() == true) return;
+
             if (UserInput.WasRightShoulderPressing)
             {
                 if (UserInput.WasGamepadButtonNorthPressed)

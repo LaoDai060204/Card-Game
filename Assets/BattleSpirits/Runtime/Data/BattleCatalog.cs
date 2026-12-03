@@ -30,6 +30,7 @@ namespace MDPro3.BattleSpirits
         private static Dictionary<int, CardDefinition> byNumber = new Dictionary<int, CardDefinition>();
         private static Dictionary<string, BattleCardVisual> visuals = new Dictionary<string, BattleCardVisual>(StringComparer.OrdinalIgnoreCase);
         private static string assetRoot;
+        private static string pictureRoot;
 
         public static IReadOnlyList<CardDefinition> Cards => cards;
         public static IReadOnlyList<DeckDefinition> StarterDecks => decks;
@@ -43,6 +44,11 @@ namespace MDPro3.BattleSpirits
                     ? Path.Combine(streamingAssetsRoot, "BattleSpirits") : streamingAssetsRoot;
                 root = Path.GetFullPath(root);
                 if (string.Equals(assetRoot, root, StringComparison.Ordinal) && cards.Count > 0) return;
+                // Both Assets/StreamingAssets and <Player>_Data/StreamingAssets sit two levels below the install root.
+                var streamingDirectory = Directory.GetParent(root);
+                var installRoot = streamingDirectory != null && string.Equals(streamingDirectory.Name, "StreamingAssets", StringComparison.OrdinalIgnoreCase)
+                    ? streamingDirectory.Parent?.Parent?.FullName : Directory.GetParent(root)?.FullName;
+                var externalPictures = Path.Combine(installRoot ?? root, "Picture");
                 var loaded = Read<CardsDatabase>(Path.Combine(root, "cards.json")).cards;
                 var loadedDecks = Read<DeckFile>(Path.Combine(root, "starter-decks.json")).decks;
                 var idMap = Read<NumericFile>(Path.Combine(root, "numeric-ids.json")).entries;
@@ -56,13 +62,14 @@ namespace MDPro3.BattleSpirits
                         throw new InvalidDataException("Missing or inconsistent persistent numeric ID: " + card.id);
                     newById.Add(card.id, card);
                     newByNumber.Add(number, card);
-                    if (!File.Exists(Path.Combine(root, card.artPath)) && !File.Exists(Path.Combine("Picture","Art",card.id+".png")))
+                    if (!File.Exists(Path.Combine(root, card.artPath)) && !File.Exists(Path.Combine(externalPictures,"Art",card.id+".png")))
                         throw new FileNotFoundException("Card artwork is missing: " + card.id);
                 }
                 foreach (var deck in loadedDecks)
                     if (deck.cards.Length != 40 || deck.cards.Any(id => !newById.ContainsKey(id)))
                         throw new InvalidDataException("Starter deck has missing cards or an invalid size: " + deck.name);
                 assetRoot = root;
+                pictureRoot = externalPictures;
                 byId = newById;
                 byNumber = newByNumber;
                 visuals = loadedVisuals.ToDictionary(v => v.id, StringComparer.OrdinalIgnoreCase);
@@ -95,13 +102,13 @@ namespace MDPro3.BattleSpirits
         public static string CardImagePath(string id)
         {
             if (!TryGet(id, out var card)) return null;
-            var external = Path.GetFullPath(Path.Combine("Picture", "Art", card.id + ".png"));
+            var external = Path.Combine(pictureRoot, "Art", card.id + ".png");
             return File.Exists(external) ? external : Path.Combine(assetRoot, card.artPath);
         }
         public static string StandeePath(string id)
         {
             if (!TryGet(id, out var card) || !card.IsSpirit) return null;
-            string external = Path.GetFullPath(Path.Combine("Picture", "Closeup", card.id + ".png"));
+            string external = Path.Combine(pictureRoot, "Closeup", card.id + ".png");
             if (File.Exists(external)) return external;
             string path = Path.Combine(assetRoot, "standees", card.id + ".png");
             return File.Exists(path) ? path : null;

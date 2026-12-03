@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using MDPro3.BattleSpirits.Core;
 using MDPro3.Duel;
+using MDPro3.BattleSpirits.AI;
 
 internal static class Program
 {
@@ -15,6 +16,25 @@ internal static class Program
     private static void Command(IDuelEngine game,int actor,string action,int index=0)
     {
         Check(game.TryExecute(actor,new BattleCommand { action=action,index=index },out var error),error);
+    }
+    private static void PlayMatch(CardDefinition[] cards, string[] left, string[] right, int seed)
+    {
+        var match = BattleMatch.Create(cards, left, right, seed);
+        var bot = new BattleSpiritsBot(cards);
+        for (int step = 0; step < 6000 && match.State.WinnerIndex < 0; step++)
+        {
+            int actor = match.DecisionPlayerIndex;
+            var view = match.GetSnapshot(actor);
+            Check(view.Players[1 - actor].Hand.Length == 0, "Opponent hand exposed");
+            var choices = match.GetLegalCommands(actor);
+            var command = bot.Choose(view, choices, BotDifficulty.Standard, seed + step);
+            Check(command != null, $"No command at turn {view.TurnNumber}, phase {view.Phase}");
+            bool accepted = match.TryExecute(actor, command, out string reason);
+            Check(accepted, $"Seed {seed}, turn {view.TurnNumber}, {view.Phase}, {command.action}: {reason}");
+            match.AssertInvariants();
+        }
+        Check(match.State.WinnerIndex >= 0 && match.State.Phase == MatchPhase.GameOver, $"Match did not finish for seed {seed}");
+        Console.WriteLine($"Seed {seed}: player {match.State.WinnerIndex + 1} won on turn {match.State.TurnNumber}");
     }
     public static void Main(string[] args)
     {
@@ -35,6 +55,8 @@ internal static class Program
         }
         Check(game.State.TurnNumber==2 && game.State.ActivePlayerIndex==1,"Turn handoff failed");
         Check(game.GetSnapshot(0).Players[1].Hand.Length==0,"Opponent hand was disclosed");
+        for (int i = 0; i < decks.Length; i++)
+            PlayMatch(cards, decks[i], decks[(i + 1) % decks.Length], 2026 + i);
         Console.WriteLine("CrossOver: seven phases, first core, turn handoff, hidden hand passed.");
     }
 }

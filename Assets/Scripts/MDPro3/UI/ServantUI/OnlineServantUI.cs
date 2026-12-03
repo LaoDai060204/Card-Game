@@ -55,10 +55,13 @@ namespace MDPro3.UI.ServantUI
 
         #endregion
 
+        internal CrossOverPanels Shop { get; private set; }
+
         private void Awake()
         {
             foreach (Transform child in PageMyCard.transform) child.gameObject.SetActive(false);
-            CrossOverPanels.Mount(PageMyCard.transform, "Booster Shop").BoosterShop();
+            Shop = CrossOverPanels.Mount(PageMyCard.transform, "Booster Shop");
+            Shop.BoosterShop();
             foreach (var caption in ToggleMyCard.GetComponentsInChildren<TMP_Text>(true)) caption.text = "Booster Shop";
             ToggleLegacy.SetToggleOn();
         }
@@ -91,7 +94,7 @@ namespace MDPro3.UI.ServantUI
                 if (lastSelectable != null && lastSelectable.transform.IsChildOf(PageMyCard.transform))
                     lastSelectable.Select();
                 else
-                    ToggleMyCard.GetSelectable().Select();
+                    Shop.SelectShop();
             }
         }
 

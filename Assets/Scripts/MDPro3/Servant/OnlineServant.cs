@@ -22,6 +22,7 @@ namespace MDPro3.Servant
         public override void PerFrameFunction()
         {
             if (!NeedResponseInput()) return;
+            if (GetUI<OnlineServantUI>().Shop?.HandleShopInput() == true) return;
             if (UserInput.MouseRightDown || UserInput.WasCancelPressed) OnReturn();
             if (UserInput.WasLeftShoulderPressed) GetUI<OnlineServantUI>().PageLeft();
             if (UserInput.WasRightShoulderPressed) GetUI<OnlineServantUI>().PageRight();

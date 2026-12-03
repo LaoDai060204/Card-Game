@@ -1,0 +1,36 @@
+name: CrossOver rules
+on:
+  push:
+    branches: [feature/battle-spirits-crossover-servants]
+    paths:
+      - 'Assets/BattleSpirits/Runtime/Core/**'
+      - 'Assets/BattleSpirits/Runtime/AI/**'
+      - 'Assets/Scripts/MDPro3/Duel/IDuelEngine.cs'
+      - 'Assets/Scripts/MDPro3/Duel/BattleSpiritsEngine.cs'
+      - 'Assets/StreamingAssets/BattleSpirits/cards.json'
+      - 'Assets/StreamingAssets/BattleSpirits/starter-decks.json'
+      - 'Tools/Tests/CrossOver/**'
+      - '.github/workflows/crossover-rules.yml'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Tools/Tests/CrossOver/
+            /Assets/BattleSpirits/Runtime/Core/
+            /Assets/BattleSpirits/Runtime/AI/
+            /Assets/Scripts/MDPro3/Duel/IDuelEngine.cs
+            /Assets/Scripts/MDPro3/Duel/BattleSpiritsEngine.cs
+            /Assets/StreamingAssets/BattleSpirits/cards.json
+            /Assets/StreamingAssets/BattleSpirits/starter-decks.json
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet run --configuration Release --project Tools/Tests/CrossOver/CrossOver.csproj

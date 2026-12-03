@@ -188,10 +188,13 @@ namespace MDPro3.UI.ServantUI
             CardCollectionView.SetCursor(_ResponseRegion == ResponseRegion.Collection);
         }
 
+        internal CrossOverPanels Shelves { get; private set; }
+
         public override void ShowEvent()
         {
             base.ShowEvent();
-            CrossOverPanels.Mount(transform, "CrossOver Deck Shelves").OpenShelves(this);
+            Shelves = CrossOverPanels.Mount(transform, "CrossOver Deck Shelves");
+            Shelves.OpenShelves(this);
 
             if (!gotoAppearance && !RoomServant.FromHandTest)
             {
