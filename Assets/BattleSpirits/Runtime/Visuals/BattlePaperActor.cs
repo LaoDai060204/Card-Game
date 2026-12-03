@@ -1,3 +1,4 @@
+using DG.Tweening;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -12,6 +13,8 @@ namespace MDPro3.BattleSpirits.Visuals
         private readonly string facePath;
         private readonly string standeePath;
         private readonly Transform card;
+        private readonly GameCardMono fieldCard;
+        private Tween rotationTween;
         private readonly Transform billboard;
         private readonly Transform character;
         private readonly Transform motes;
@@ -37,6 +40,7 @@ namespace MDPro3.BattleSpirits.Visuals
             Root = host.NewObject("Spirit " + data.instanceId, parent);
             Data = Copy(data);
             card = host.NewObject("Complete printed card", Root.transform).transform;
+            fieldCard = card.gameObject.AddComponent<GameCardMono>();
             var edge = Own(host.FieldMaterial(new Color(.13f, .18f, .23f)));
             host.Plane("Card body", card, edge, new Vector3(0, .025f, 0), new Vector2(1.47f, 2.06f), true);
             var face = Own(host.SurfaceMaterial());
@@ -92,7 +96,13 @@ namespace MDPro3.BattleSpirits.Visuals
         internal void Apply(BattleCardPresentation data)
         {
             Data = Copy(data);
-            card.localRotation = Quaternion.Euler(0, data.exhausted ? 90 : 0, 0);
+            if (data.exhausted != fieldCard.IsExhausted)
+            {
+                rotationTween?.Kill();
+                rotationTween = card.DOLocalRotate(new Vector3(0, data.exhausted ? 90 : 0, 0), .18f)
+                    .SetEase(Ease.OutQuad).OnUpdate(host.Invalidate);
+            }
+            fieldCard.ApplyBattleState(data);
             var count = Mathf.Clamp(data.normalCores, 0, 8);
             while (cores.Count < count)
             {
@@ -162,6 +172,7 @@ namespace MDPro3.BattleSpirits.Visuals
         {
             if (disposed) return;
             disposed = true;
+            rotationTween?.Kill();
             host.ReleaseTexture(facePath);
             host.ReleaseTexture(standeePath);
             host.DestroyOwned(Root);

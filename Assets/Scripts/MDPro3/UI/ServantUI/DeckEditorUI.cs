@@ -191,6 +191,7 @@ namespace MDPro3.UI.ServantUI
         public override void ShowEvent()
         {
             base.ShowEvent();
+            CrossOverPanels.Mount(transform, "CrossOver Deck Shelves").OpenShelves(this);
 
             if (!gotoAppearance && !RoomServant.FromHandTest)
             {

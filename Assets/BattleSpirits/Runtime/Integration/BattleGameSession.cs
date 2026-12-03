@@ -1,3 +1,4 @@
+using MDPro3.Duel;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -17,7 +18,7 @@ namespace MDPro3.BattleSpirits
         private readonly int ownerThread;
         private readonly BattleSpiritsBot bot;
         private readonly List<string> log = new List<string>();
-        private BattleMatch match;
+        private IDuelEngine match;
         private BattleReplayDocument recording, replay;
         private BattleLanTransport transport;
         private DeckDefinition localDeck, retryPlayer, retryOpponent;
@@ -29,6 +30,7 @@ namespace MDPro3.BattleSpirits
         public BattleSnapshot View { get; private set; }
         public IReadOnlyList<BattleCommand> LegalCommands => PresentationBusy || IsReplay || clientPending || IsOnline && !IsConnected ? Array.Empty<BattleCommand>() : legal;
         public int Seat { get; private set; }
+        public bool VictoryRankAwarded { get; set; }
         public bool IsReplay { get; private set; }
         public bool IsOnline { get; private set; }
         public bool IsConnected => IsOnline && ready && transport != null && transport.IsConnected;
@@ -58,6 +60,7 @@ namespace MDPro3.BattleSpirits
         {
             transport?.Dispose(); transport = null; match = null; recording = replay = null; Puzzle = null;
             View = null; legal = Array.Empty<BattleCommand>(); log.Clear(); Seat = 0; IsReplay = IsOnline = IsHost = false;
+            VictoryRankAwarded = false;
             ready = clientPending = replaySaved = false; commandNumber = revision = ReplayPosition = 0;
             nextDecisionTime = clock; PresentationBusy = false;
         }
@@ -66,19 +69,19 @@ namespace MDPro3.BattleSpirits
             MainThread();
             var document = BattleReplay.Create(cards, catalogHash, player, opponent, seed, playerName, "Battle Spirits AI");
             var initial = BattleReplay.Simulate(cards, document, 0);
-            Clear(); recording = document; match = initial;
+            Clear(); recording = document; match = DuelEngineFactory.Bind(initial);
             retryPlayer = BattleReplay.Copy(player); retryOpponent = BattleReplay.Copy(opponent); retrySeed = seed; retryName = playerName;
             Refresh();
         }
         public void StartPuzzle(PuzzleDefinition definition)
         {
             MainThread(); var puzzle = PuzzleSession.Create(definition, cards);
-            Clear(); Puzzle = puzzle; match = puzzle.Match; Refresh();
+            Clear(); Puzzle = puzzle; match = DuelEngineFactory.Bind(puzzle.Match); Refresh();
         }
         public bool ResetPuzzle()
         {
             MainThread(); if (Puzzle == null || PresentationBusy) return false;
-            Puzzle.Reset(); match = Puzzle.Match; commandNumber = 0; Refresh(); return true;
+            Puzzle.Reset(); match = DuelEngineFactory.Bind(Puzzle.Match); commandNumber = 0; Refresh(); return true;
         }
         public bool Retry()
         {
@@ -209,7 +212,7 @@ namespace MDPro3.BattleSpirits
                         if (packet.type != "hello" || packet.command != null || packet.snapshot != null) throw new InvalidDataException("A deck handshake is required first.");
                         var remote = BattleReplay.ValidateDeck(cards, packet.deck);
                         recording = BattleReplay.Create(cards, catalogHash, localDeck, remote, 2026, localName, BattleReplay.Name(packet.name, "Guest"));
-                        match = BattleReplay.Simulate(cards, recording, 0); ready = true; Refresh(); SendState(Array.Empty<BattleEvent>());
+                        match = DuelEngineFactory.Bind(BattleReplay.Simulate(cards, recording, 0)); ready = true; Refresh(); SendState(Array.Empty<BattleEvent>());
                         return;
                     }
                     if (packet.type != "command" || packet.deck != null || packet.snapshot != null) throw new InvalidDataException("Only player commands may be sent to the host.");
@@ -282,14 +285,14 @@ namespace MDPro3.BattleSpirits
         public void StartReplay(string path)
         {
             MainThread(); var document = BattleReplay.Load(storageRoot, path, cards, catalogHash); var initial = BattleReplay.Simulate(cards, document, 0);
-            Clear(); replay = document; match = initial; IsReplay = true; Refresh();
+            Clear(); replay = document; match = DuelEngineFactory.Bind(initial); IsReplay = true; Refresh();
         }
         public void StepReplay(int delta)
         {
             MainThread(); if (!IsReplay || replay == null || PresentationBusy || delta == 0) return;
             int next = (int)Math.Max(0L, Math.Min(replay.commands.Count, (long)ReplayPosition + delta));
             if (next == ReplayPosition) return;
-            match = BattleReplay.Simulate(cards, replay, next); ReplayPosition = next; Refresh();
+            match = DuelEngineFactory.Bind(BattleReplay.Simulate(cards, replay, next)); ReplayPosition = next; Refresh();
             if (delta == 1) foreach (var e in match.LastEvents) CommittedEvent?.Invoke(FilterEvent(e, Seat));
         }
         public static string[] ReplayFiles(string storageRoot) => BattleReplay.Files(storageRoot);

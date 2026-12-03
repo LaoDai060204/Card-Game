@@ -12,7 +12,7 @@ namespace MDPro3.BattleSpirits
     {
         private CanvasGroup arenaHud;
         private Text arenaStatus, phaseTitle, advanceCaption;
-        private readonly Text[] playerNames = new Text[2], playerStats = new Text[2], stepLabels = new Text[8];
+        private readonly Text[] playerNames = new Text[2], playerStats = new Text[2], stepLabels = new Text[7];
         private Button advanceButton, legalButton;
         private RectTransform handArea, opponentHandArea, inspectionWindow;
         private RawImage inspectionImage;
@@ -21,7 +21,7 @@ namespace MDPro3.BattleSpirits
         private int inspectedHandIndex = -1, inspectedInstance = -1, opponentHandCount = -1;
         private readonly System.Collections.Generic.List<GameObject> concealedHand = new System.Collections.Generic.List<GameObject>();
         private static readonly Color PanelColor = new Color(.025f, .065f, .105f, .96f);
-        private static readonly Color AccentColor = new Color(.44f, .85f, 1f, 1f);
+        private static readonly Color AccentColor = new Color(0f, 240f / 255f, 1f, 1f);
 
         private GameObject CanvasObject(string name, Transform parent, params Type[] components)
         {
@@ -110,11 +110,11 @@ namespace MDPro3.BattleSpirits
                 playerStats[side] = HudText("Public counters", plate.transform, 21);
                 HudRect(playerStats[side].rectTransform, .06f, .06f, .96f, .64f);
             }
-            var phase = HudPanel("Standard turn steps", hud.transform, .807f, .245f, .985f, .79f);
+            var phase = HudPanel("Turn steps", hud.transform, .012f, .27f, .204f, .82f);
             phaseTitle = HudText("Turn and decision", phase.transform, 23);
             HudRect(phaseTitle.rectTransform, .06f, .85f, .94f, .99f);
-            string[] names = { "Start", "Core", "Draw", "Refresh", "Main", "Attack", "Second Main", "End" };
-            for (int i = 0; i < 8; i++)
+            string[] names = { "Start", "Core", "Draw", "Refresh", "Main", "Attack", "End" };
+            for (int i = 0; i < names.Length; i++)
             {
                 var label = HudText("Step " + (i + 1), phase.transform, 22);
                 label.text = (i + 1) + "  " + names[i];
@@ -204,19 +204,31 @@ namespace MDPro3.BattleSpirits
                 playerNames[side].text = p?.Name ?? (side == 0 ? "Player" : "Opponent");
                 playerStats[side].text = p == null ? "Battle Spirits Standard" :
                     "Life " + p.Life + "    Core " + Pool(p.ReserveNormal, p.ReserveSoul)
-                    + "\nDeck " + p.DeckCount + "    Hand " + p.HandCount + "\nTrash " + p.Discard.Length;
+                    + "\nDECK " + p.DeckCount + "    COUNT " + p.Count + "    Hand " + p.HandCount + "\nTrash " + p.Discard.Length;
             }
-            phaseTitle.text = view == null ? (string.IsNullOrEmpty(previewCard) ? "Battle Spirits" : "Summon gallery") : "Turn " + view.TurnNumber
+            phaseTitle.text = view == null ? (string.IsNullOrEmpty(previewCard) ? "Battle Spirits" : "Summon gallery") : (view.ActivePlayerIndex == session.Seat ? "PLAYER TURN " : "OPPONENT TURN ") + view.TurnNumber
                 + "\n" + (view.DecisionPlayerIndex == session.Seat ? "Your decision" : "Opponent's decision");
             int step = view == null ? -1 : PhaseStep(view.Phase);
             for (int i = 0; i < stepLabels.Length; i++)
-                stepLabels[i].color = i == step ? AccentColor : new Color(.58f, .67f, .75f, .85f);
+                stepLabels[i].color = i == step ? (step == 5 ? Color.red : AccentColor) : new Color(.58f, .67f, .75f, .85f);
             string prompt = error;
             if (string.IsNullOrEmpty(prompt)) prompt = view?.PendingChoice?.Prompt;
             if (string.IsNullOrEmpty(prompt)) prompt = view == null ? (string.IsNullOrEmpty(previewCard)
                     ? session?.Status ?? "Preparing the arena" : "Summon preview · Escape skips the presentation.")
                 : view.Phase == MatchPhase.GameOver ? (view.WinnerIndex == session.Seat ? "Victory" : "Defeat")
                 : BattleDuelActions.Phase(view.Phase) + " · Select a card to inspect / play.";
+            if (view != null && view.Phase == MatchPhase.GameOver && view.WinnerIndex == session.Seat &&
+                !session.IsReplay && session.Puzzle == null)
+            {
+                if (!session.VictoryRankAwarded)
+                {
+                    int rank = PlayerPrefs.GetInt("CrossOver.Rank", 0);
+                    PlayerPrefs.SetInt("CrossOver.Rank", (int)Math.Min(int.MaxValue, (long)rank + 18));
+                    PlayerPrefs.Save();
+                    session.VictoryRankAwarded = true;
+                }
+                prompt = "VICTORY     RANK +18     ·     " + PlayerPrefs.GetInt("CrossOver.Rank");
+            }
             arenaStatus.text = prompt;
             legalButton.interactable = CanPlay;
             advanceButton.interactable = session?.IsReplay == true || CanPlay;
@@ -236,7 +248,7 @@ namespace MDPro3.BattleSpirits
                 case MatchPhase.Draw: return 2; case MatchPhase.Refresh: return 3;
                 case MatchPhase.Main: return 4; case MatchPhase.Attack:
                 case MatchPhase.FlashBeforeBlock: case MatchPhase.Block: case MatchPhase.FlashAfterBlock: return 5;
-                case MatchPhase.SecondMain: return 6; case MatchPhase.End: return 7;
+                case MatchPhase.End: return 6;
                 default: return -1;
             }
         }

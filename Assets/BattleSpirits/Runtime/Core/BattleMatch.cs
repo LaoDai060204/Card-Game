@@ -122,6 +122,7 @@ namespace MDPro3.BattleSpirits.Core
             switch (action)
             {
                 case "opening": case "mulligan": return TryConfirmOpening(actor, command.redraw, out error);
+                case "set-burst": return SetBurst(actor,command.index,out error);
                 case "advance": case "next": return TryAdvance(actor, out error);
                 case "summon": case "place": return TrySummon(actor, command, out error);
                 case "magic": case "playmagic": return TryPlayMagic(actor, command, out error);
@@ -169,15 +170,15 @@ namespace MDPro3.BattleSpirits.Core
             switch (State.Phase)
             {
                 case MatchPhase.Start:
-                    if (State.TurnNumber == 1) { EnterStep(MatchPhase.Draw); Draw(player); } else { EnterStep(MatchPhase.Core); AddReserve(player, 1); } break;
+                    EnterStep(MatchPhase.Core); AddReserve(player, 1); break;
                 case MatchPhase.Core: EnterStep(MatchPhase.Draw); Draw(player); break;
                 case MatchPhase.Draw:
                     EnterStep(MatchPhase.Refresh); Transfer(owner.Trash, owner.Reserve, owner.Trash.Total);
                     foreach (var s in owner.Field) { if (s.HeavyExhausted) { s.HeavyExhausted = false; s.Exhausted = true; } else s.Exhausted = false; }
                     Emit("Refreshed", player); break;
                 case MatchPhase.Refresh: EnterStep(MatchPhase.Main); break;
-                case MatchPhase.Main: EnterStep(State.TurnNumber == 1 ? MatchPhase.End : MatchPhase.Attack); break;
-                case MatchPhase.Attack: EnterStep(RulesFormat == BattleRulesFormat.Standard ? MatchPhase.SecondMain : MatchPhase.End); break;
+                case MatchPhase.Main: EnterStep(MatchPhase.Attack); break;
+                case MatchPhase.Attack: EnterStep(MatchPhase.End); break;
                 case MatchPhase.SecondMain: EnterStep(MatchPhase.End); break;
                 case MatchPhase.End: StartTurn(1 - player); break;
                 default: return Fail("Resolve this battle before advancing the step.", out error);
@@ -185,9 +186,9 @@ namespace MDPro3.BattleSpirits.Core
             return Success(out error);
         }
         public bool TryBeginAttackStep(int player, out string error)
-        { if (State.Phase != MatchPhase.Main || State.TurnNumber == 1) return Fail("The first player skips the first Attack Step.", out error); return TryAdvance(player, out error); }
+        { if (State.Phase != MatchPhase.Main) return Fail("Attack follows Main.", out error); return TryAdvance(player, out error); }
         public bool TryBeginSecondMain(int player, out string error)
-        { if (State.Phase != MatchPhase.Attack || RulesFormat != BattleRulesFormat.Standard) return Fail("Second Main follows the Standard Attack Step.", out error); return TryAdvance(player, out error); }
+        { return Fail("The CrossOver turn sequence has no Second Main.", out error); }
         public bool TryEndTurn(int player, out string error)
         { if (player != State.ActivePlayerIndex || !(IsMainPhase(State.Phase) || State.Phase == MatchPhase.Attack || State.Phase == MatchPhase.End)) return Fail("Resolve this step before ending the turn.", out error); return TryAdvance(player, out error); }
         public bool TryConcede(int player, out string error)
@@ -432,6 +433,35 @@ namespace MDPro3.BattleSpirits.Core
             QueueEffect(() => EffectAttackLifeLost(attacker, actualDamage));
             QueueEffect(EndBattle); return Success(out error);
         }
+        private bool SetBurst(int owner, int index, out string error)
+        {
+            var player = State.Players[owner];
+            if (!RequireMainTurn(owner, out error)) return false;
+            if (index < 0 || index >= player.Hand.Count || player.Burst != null ||
+                !GetCard(player.Hand[index]).burstAfterLifeLoss) return Fail("Choose an eligible Burst from your hand.", out error);
+            player.Burst = player.Hand[index];
+            player.Hand.RemoveAt(index);
+            Emit("BurstSet", owner);
+            return Success(out error);
+        }
+
+        private void OfferLifeBurst(int owner)
+        {
+            var p = State.Players[owner];
+            if (State.Phase == MatchPhase.GameOver || p.Burst == null) return;
+            var card = GetCard(p.Burst);
+            QueueChoice(owner, "Activate your set Burst?", 0, 1,
+                new[] { new ChoiceOption { key = "burst", label = card.DisplayName, cardId = card.id } },
+                choices =>
+                {
+                    if (choices.Length == 0) return;
+                    p.Discard.Add(p.Burst);
+                    p.Burst = null;
+                    p.Count = checked(p.Count + Math.Max(0, card.burstCountGain));
+                    Emit("BurstActivated", owner, cardId: card.id);
+                    if (card.burstDraw > 0) Draw(owner, card.burstDraw);
+                });
+        }
         private int LastLifeDamage;
         internal void DamageLife(int owner, int count)
         {
@@ -439,6 +469,7 @@ namespace MDPro3.BattleSpirits.Core
             if (count == 0) return;
             p.Life -= count; p.Reserve.Normal += count; p.LifeReducedThisTurn = true;
             Emit("LifeLost", owner, amount: count); QueueEffect(() => EffectLifeLost(owner, count));
+            if (p.Life > 0) QueueEffect(() => OfferLifeBurst(owner));
             if (p.Life == 0) Win(1 - owner, "The opponent has no Life remaining.");
         }
         private void ResolveBlockedBattle()
@@ -666,7 +697,7 @@ namespace MDPro3.BattleSpirits.Core
                     total += s.Cores.Total; souls += s.Cores.Soul ? 1 : 0;
                 }
                 if (total != 9L + p.CoreGains || souls != 1) throw new InvalidOperationException("Core conservation or Soul Core uniqueness violated for player " + p.Index + ".");
-                if (p.Deck.Count + p.Hand.Count + p.Discard.Count + p.Removed.Count + p.Revealed.Count + p.Field.Count != originalDeckSizes[p.Index]) throw new InvalidOperationException("Card conservation violated for player " + p.Index + ".");
+                if (p.Deck.Count + p.Hand.Count + p.Discard.Count + p.Removed.Count + p.Revealed.Count + p.Field.Count + (p.Burst == null ? 0 : 1) != originalDeckSizes[p.Index]) throw new InvalidOperationException("Card conservation violated for player " + p.Index + ".");
             }
         }
         /// <summary>Rebinds deterministic engine delegates after a puzzle has moved existing cards/cores into its fixture.</summary>
@@ -684,7 +715,7 @@ namespace MDPro3.BattleSpirits.Core
             var view = new BattleSnapshot { ViewerIndex = viewer, ActivePlayerIndex = State.ActivePlayerIndex, DecisionPlayerIndex = DecisionPlayerIndex,
                 TurnNumber = State.TurnNumber, WinnerIndex = State.WinnerIndex, Phase = State.Phase, PendingAttackerId = State.PendingAttackerId,
                 PendingBlockerId = State.PendingBlockerId, FlashPlayerIndex = State.FlashPlayerIndex };
-            view.Players = State.Players.Select(p => new PlayerSnapshot { Index = p.Index, Name = p.Name, Life = p.Life, ReserveNormal = p.Reserve.Normal,
+            view.Players = State.Players.Select(p => new PlayerSnapshot { Index = p.Index, Name = p.Name, Life = p.Life, Count = p.Count, HasBurst = p.Burst != null, OwnBurst = viewer == p.Index ? p.Burst : null, ReserveNormal = p.Reserve.Normal,
                 ReserveSoul = p.Reserve.Soul, TrashNormal = p.Trash.Normal, TrashSoul = p.Trash.Soul, DeckCount = p.Deck.Count, HandCount = p.Hand.Count,
                 Hand = viewer == p.Index ? p.Hand.ToArray() : Array.Empty<string>(), Discard = p.Discard.ToArray(), Removed = p.Removed.ToArray(), Revealed = p.Revealed.ToArray(),
                 Field = p.Field.Select(s => new SpiritSnapshot { InstanceId = s.InstanceId, Owner = s.Owner, CardId = s.Card.id, NormalCores = s.Cores.Normal,
@@ -721,6 +752,8 @@ namespace MDPro3.BattleSpirits.Core
                 for (int i = 0; i < p.Hand.Count; i++)
                 {
                     var card = GetCard(p.Hand[i]);
+                    if (IsMainPhase(State.Phase) && card.burstAfterLifeLoss && p.Burst == null)
+                        result.Add(new BattleCommand { action = "set-burst", index = i });
                     if (!card.IsPlayableFor(RulesFormat) || !card.IsMagic && !IsMainPhase(State.Phase)) continue;
                     var variants = new List<string[]> { null };
                     if (AbilityRegistry.HasSuccession(card.id))

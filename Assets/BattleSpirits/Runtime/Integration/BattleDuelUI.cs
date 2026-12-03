@@ -1,3 +1,4 @@
+using DG.Tweening;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -191,7 +192,22 @@ namespace MDPro3.BattleSpirits
 
         private void OnCommitted(BattleEvent evt)
         {
-            if (disposed || suspended || evt == null || evt.Kind != "Summoned") return;
+            if (disposed || suspended || evt == null) return;
+            if ((evt.Kind == "Attacked" || evt.Kind == "Activated") && arenaHud != null)
+            {
+                var banner = HudPanel("Battle cut-in", arenaHud.transform,.66f,.12f,.98f,.25f);
+                banner.GetComponent<UnityEngine.UI.Image>().raycastTarget = false;
+                var caption = HudText("Attack announcement",banner.transform,32,TextAnchor.MiddleCenter);
+                caption.text = BattleCatalog.TryGet(evt.CardId,out var definition) ? definition.DisplayName : evt.Kind;
+                HudRect(caption.rectTransform,0,0,1,1);
+                var rect = (RectTransform)banner.transform;
+                rect.localRotation = Quaternion.Euler(0,0,8);
+                rect.anchoredPosition += new Vector2(520,-75);
+                DOTween.Sequence().SetLink(banner).Append(rect.DOAnchorPos(rect.anchoredPosition-new Vector2(520,-75),.18f))
+                    .AppendInterval(.55f).Append(rect.DOAnchorPosX(rect.anchoredPosition.x,.18f))
+                    .OnComplete(()=>UnityEngine.Object.Destroy(banner));
+            }
+            if(evt.Kind != "Summoned") return;
             // Changed has already published the committed snapshot. Never animate a
             // hovered/legal/speculative summon or a replay's initial field.
             field.SetState(BattleDuelActions.Presentation(session.View));
@@ -652,7 +668,7 @@ namespace MDPro3.BattleSpirits
                 case MatchPhase.Block: return "6 · Attack Step / Block";
                 case MatchPhase.FlashAfterBlock: return "6 · Attack Step / Flash after block";
                 case MatchPhase.SecondMain: return "7 · Second Main Step";
-                case MatchPhase.End: return "8 · End Step";
+                case MatchPhase.End: return "7 · End Step";
                 default: return "Game Over";
             }
         }
@@ -699,7 +715,7 @@ namespace MDPro3.BattleSpirits
                     level = s.Level, bp = s.Bp, normalCores = s.NormalCores, soul = s.Soul }).ToArray(),
                 players = people.Select(p => new BattlePlayerPresentation { playerIndex = p.Index, life = p.Life,
                     reserveNormal = p.ReserveNormal, reserveSoul = p.ReserveSoul, trashNormal = p.TrashNormal,
-                    trashSoul = p.TrashSoul, deckCount = p.DeckCount, trashCardCount = p.Discard?.Length ?? 0, burstCount = 0 }).ToArray()
+                    trashSoul = p.TrashSoul, deckCount = p.DeckCount, trashCardCount = p.Discard?.Length ?? 0, burstCount = p.HasBurst ? 1 : 0 }).ToArray()
             };
         }
     }

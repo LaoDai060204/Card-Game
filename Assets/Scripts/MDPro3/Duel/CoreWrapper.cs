@@ -1436,3 +1436,10 @@ namespace Percy
     }
 
 }
+namespace MDPro3.Duel
+{
+    internal static class DuelEngineFactory
+    {
+        public static IDuelEngine Bind(BattleSpirits.Core.BattleMatch match) => new BattleSpiritsEngine(match);
+    }
+}

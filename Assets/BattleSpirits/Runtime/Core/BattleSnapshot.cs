@@ -11,6 +11,9 @@ namespace MDPro3.BattleSpirits.Core
     }
     [Serializable] public sealed class PlayerSnapshot
     {
+        public bool HasBurst;
+        public string OwnBurst;
+        public int Count;
         public int Index, Life, ReserveNormal, TrashNormal, DeckCount, HandCount;
         public string Name = "";
         public bool ReserveSoul, TrashSoul;

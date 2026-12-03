@@ -38,7 +38,8 @@ namespace MDPro3.BattleSpirits.Core
         public List<string> Deck = new List<string>(), Hand = new List<string>(), Discard = new List<string>(), Removed = new List<string>(), Revealed = new List<string>();
         public List<SpiritState> Field = new List<SpiritState>();
         public CorePool Reserve = new CorePool { Normal = 3, Soul = true }, Trash = new CorePool();
-        public int Life = 5, CoreGains;
+        public int Life = 5, CoreGains, Count;
+        public string Burst;
         public bool MulliganUsed, LifeReducedThisTurn, OpponentDepletedThisTurn;
         public int AttacksOrBlocksThisTurn;
     }

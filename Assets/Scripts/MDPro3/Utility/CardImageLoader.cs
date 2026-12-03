@@ -398,6 +398,13 @@ namespace MDPro3.Utility
         {
             var path = BattleCatalog.CardImagePath(cardId);
             var texture = await LoadBattleTexturePathAsync(path, token);
+            if (texture != null && BattleCatalog.TryGet(cardId, out var card) &&
+                string.Equals(card.artKind, "illustration", StringComparison.OrdinalIgnoreCase))
+            {
+                var source = texture;
+                try { texture = CardBuilderBattleSpirits.Build(new BSCardData(card), source); }
+                finally { UnityEngine.Object.Destroy(source); }
+            }
             lastCardFoundArt = texture != null;
             lastCardRenderSucceed = texture != null;
             return texture;

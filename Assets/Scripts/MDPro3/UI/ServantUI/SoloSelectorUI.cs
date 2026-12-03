@@ -108,6 +108,9 @@ namespace MDPro3.UI.ServantUI
             InputHand.interactable = false; InputHand.text = "4";
             InputDraw.interactable = false; InputDraw.text = "1";
             ButtonDeck.SetButtonText(Config.GetConfigDeckName());
+            var panel = CrossOverPanels.Mount(transform, "CrossOver Free Battle");
+            panel.gameObject.SetActive(SoloSelector.condition == SoloSelector.Condition.ForSolo);
+            if (panel.gameObject.activeSelf) panel.FreeBattle();
         }
 
         public void Print()

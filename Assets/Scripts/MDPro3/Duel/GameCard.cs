@@ -92,6 +92,10 @@ namespace MDPro3
 
     public class GameCard : MonoBehaviour
     {
+        public int CurrentCores => GetComponent<GameCardMono>()?.CurrentCores ?? 0;
+        public int CurrentLevel => GetComponent<GameCardMono>()?.CurrentLevel ?? 0;
+        public int CurrentBP => GetComponent<GameCardMono>()?.CurrentBP ?? 0;
+        public bool IsExhausted => GetComponent<GameCardMono>()?.IsExhausted ?? false;
         private Card data = new ();
         private readonly Card lastValidData = new();
         public GPS p;

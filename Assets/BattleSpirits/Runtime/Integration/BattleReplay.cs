@@ -28,7 +28,7 @@ namespace MDPro3.BattleSpirits
     /// <summary>Versioned command recording. Playback always re-simulates the production rules.</summary>
     internal static class BattleReplay
     {
-        internal const string Protocol = "BattleSpirits";
+        internal const string Protocol = "BattleSpirits-CrossOver";
         internal const int Version = 1, MaxCommands = 50000, MaxBytes = 16 * 1024 * 1024;
         internal const string Extension = ".bsreplay.json";
         internal static readonly JsonSerializerSettings Json = new JsonSerializerSettings

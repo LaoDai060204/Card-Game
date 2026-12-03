@@ -103,6 +103,7 @@ namespace MDPro3.UI.ServantUI
         public override void ShowEvent()
         {
             base.ShowEvent();
+            CrossOverPanels.Mount(transform,"CrossOver Deck Balance").WatchDeck(this);
 
             switch (condition)
             {

@@ -58,6 +58,8 @@ namespace MDPro3.UI.ServantUI
         private void Awake()
         {
             foreach (Transform child in PageMyCard.transform) child.gameObject.SetActive(false);
+            CrossOverPanels.Mount(PageMyCard.transform, "Booster Shop").BoosterShop();
+            foreach (var caption in ToggleMyCard.GetComponentsInChildren<TMP_Text>(true)) caption.text = "Booster Shop";
             ToggleLegacy.SetToggleOn();
         }
 

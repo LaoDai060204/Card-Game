@@ -226,6 +226,7 @@ namespace MDPro3.UI.ServantUI
         public override void ShowEvent()
         {
             base.ShowEvent();
+            MountCosmeticTabs();
 
             switch (condition)
             {
@@ -317,6 +318,20 @@ namespace MDPro3.UI.ServantUI
         public void SetHoverText(string hover)
         {
             TextHover.text = hover;
+        }
+
+        private void MountCosmeticTabs()
+        {
+            if (transform.Find("SLEEVE") != null) return;
+            string[] names = { "SLEEVE", "PLAYMAT", "AVATAR" };
+            string[] kinds = { "Protector", "Field", "Face" };
+            for (int i = 0; i < names.Length; i++)
+            {
+                string kind = kinds[i];
+                float left = .30f + .21f * i;
+                CrossOverPanels.ActionButton(transform, names[i], left, .84f, left+.20f, .93f,
+                    () => ShowItems(kind), new Color32(0,240,255,255));
+            }
         }
 
         public void ShowItems(string type)

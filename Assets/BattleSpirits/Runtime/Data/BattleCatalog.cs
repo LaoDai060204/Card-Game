@@ -92,10 +92,17 @@ namespace MDPro3.BattleSpirits
         public static bool TryGet(int numericId, out CardDefinition card) => byNumber.TryGetValue(numericId, out card);
         public static int GetNumericId(string id) => TryGet(id, out var card) ? card.numericId : 0;
         public static string GetCardId(int numericId) => TryGet(numericId, out var card) ? card.id : null;
-        public static string CardImagePath(string id) => TryGet(id, out var card) ? Path.Combine(assetRoot, card.artPath) : null;
+        public static string CardImagePath(string id)
+        {
+            if (!TryGet(id, out var card)) return null;
+            var external = Path.GetFullPath(Path.Combine("Picture", "Art", card.id + ".png"));
+            return File.Exists(external) ? external : Path.Combine(assetRoot, card.artPath);
+        }
         public static string StandeePath(string id)
         {
             if (!TryGet(id, out var card) || !card.IsSpirit) return null;
+            string external = Path.GetFullPath(Path.Combine("Picture", "Closeup", card.id + ".png"));
+            if (File.Exists(external)) return external;
             string path = Path.Combine(assetRoot, "standees", card.id + ".png");
             return File.Exists(path) ? path : null;
         }

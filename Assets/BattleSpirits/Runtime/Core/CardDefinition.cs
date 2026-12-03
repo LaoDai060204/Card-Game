@@ -14,6 +14,11 @@ namespace MDPro3.BattleSpirits.Core
     public sealed class CardDefinition
     {
         public string id = "", nameJa = "", nameEn = "", effectTextJa = "", effectTextEn = "";
+        // Set to "illustration" when the external PNG contains art without a printed frame.
+        public string artKind = "printed";
+        // Optional data-driven Burst clause. Unspecified cards never receive this effect.
+        public bool burstAfterLifeLoss;
+        public int burstDraw, burstCountGain;
         public int numericId;
         public CardColor color;
         public int cost, reductionSymbols, symbols = 1;
