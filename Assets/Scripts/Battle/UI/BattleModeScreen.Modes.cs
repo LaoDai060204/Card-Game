@@ -7,7 +7,7 @@ namespace Battle.UI
     {
         private static readonly string[] opponentNames = { "Sola", "Niko", "Kade", "Vesper", "Marlow", "Jun" };
         private static readonly string[] opponentDecks = { "Sunline Draw", "Tidal Control", "Ash Rush", "Night Archive", "Iron Ward", "Jade Current" };
-        private static readonly string[] opponentFrames = { "Yellow", "Blue", "Red", "Purple", "Slate", "Green" };
+        private static readonly string[] opponentFrames = { "Red", "Green", "Purple", "Purple", "Slate", "Yellow" };
         private static readonly int[] opponentDifficulty = { 2, 3, 3, 4, 2, 5 };
         private static readonly string[] prologue =
         {
@@ -24,6 +24,7 @@ namespace Battle.UI
         };
         private static readonly string[] playmatNames = { "Observatory", "Sunset Club", "Tidal Grid", "Tournament Rail" };
         private Button[] opponentTiles;
+        private AspectRatioFitter opponentArtFit;
         private int category;
         private int item;
         private Button[] itemTiles;
@@ -68,6 +69,8 @@ namespace Battle.UI
             SetText("Screen title", "FREE BATTLE", 44);
             SetText("Difficulty label", "DIFFICULTY", 22, BattleUi.Muted, TextAnchor.MiddleLeft);
             SetText("Deck label", "CPU DECK", 22, BattleUi.Muted, TextAnchor.MiddleLeft);
+            opponentArtFit = Node("Opponent standee").Find("Artwork").gameObject.AddComponent<AspectRatioFitter>();
+            opponentArtFit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             opponentTiles = Grid("Opponent grid");
             for (var i = 0; i < opponentTiles.Length; i++)
             {
@@ -86,7 +89,9 @@ namespace Battle.UI
         private void SelectOpponent(int index)
         {
             var difficulty = opponentDifficulty[index];
-            Media(Node("Opponent standee"), assets.Opponents[index], 1.2f);
+            var artwork = assets.OpponentStandee(index);
+            Media(Node("Opponent standee"), artwork);
+            opponentArtFit.aspectRatio = artwork.width / (float)artwork.height;
             SetText("Opponent name", opponentNames[index], 40);
             SetText("Difficulty value", $"{difficulty}/5", 28, BattleUi.Gold);
             SetText("Deck name", opponentDecks[index], 29, null, TextAnchor.MiddleLeft);
