@@ -14,9 +14,12 @@ Dự án cũ lấy tranh và dữ liệu theo mã, cắt vùng tranh khi chỉ c
 | Picture/OverFrame/26RBS01-003.png | Bản in cho nút Print và nguồn dự phòng để lấy vùng tranh |
 | Picture/Closeup/26RBS01-003.png | Ảnh nền trong cho nút Close-up hoặc lớp tranh dự phòng |
 | Data/Cards/catalog.json | Tên, màu, cost, cấp, BP, hiệu ứng và vùng lấy tranh |
-| Assets/Texture/DeckBuilder/CardFrame.png | Khung trong suốt dùng chung |
+| Assets/Texture/DeckBuilder/Frames/ | Sáu phôi Spirit từ bộ ảnh được gửi, chọn theo trường màu trong danh mục |
+| Assets/Texture/DeckBuilder/CardFrame.png | Khung chung cho Magic và các thẻ thiếu phôi tương ứng |
 
 Vùng lấy tranh dùng tọa độ chuẩn hóa với gốc dưới trái. Đặt ảnh PNG hoặc JPEG theo đúng mã rồi mở lại Deck Builder để làm mới bộ nhớ ảnh. Bản build Windows và Linux chép dữ liệu thẻ và ảnh vào các thư mục tương ứng cạnh tệp chạy.
+
+Bộ phôi có sáu màu mặc định, với bản xanh lá đậm và bản vàng có biểu tượng dạng tinh thể được chọn ở Inspector của scene DeckBuilder. Vùng minh họa trong phôi là alpha trong suốt. Unity ghép tranh bên dưới và đặt cost, tên, cấp, BP cùng hiệu ứng lên trên. Tỷ lệ phôi lấy từ kích thước texture nguồn.
 
 ## Tài nguyên hiện có
 

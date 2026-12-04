@@ -1,43 +1,63 @@
+using System;
 using Battle.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Battle.Cards
 {
+    [Serializable]
+    internal sealed class SpiritCardFrame
+    {
+        public string color;
+        public Texture2D texture;
+    }
+
     internal sealed class BattleCardFace
     {
-        internal const float WidthPerHeight = 560f / 820;
+        private const float DefaultAspectRatio = 560f / 820;
         private readonly BattleUi ui;
         private readonly BattleCardArt art;
         private readonly Texture2D frame;
         private readonly Texture2D pendingArtwork;
+        private readonly SpiritCardFrame[] spiritFrames;
 
-        internal BattleCardFace(BattleUi ui, BattleCardArt art, Texture2D frame, Texture2D pendingArtwork = null)
+        internal BattleCardFace(BattleUi ui, BattleCardArt art, Texture2D frame, Texture2D pendingArtwork = null,
+            SpiritCardFrame[] spiritFrames = null)
         {
             this.ui = ui;
             this.art = art;
             this.frame = frame;
             this.pendingArtwork = pendingArtwork;
+            this.spiritFrames = spiritFrames ?? Array.Empty<SpiritCardFrame>();
+        }
+
+        internal float AspectRatio(BattleCard card)
+        {
+            var spirit = FindSpiritFrame(card);
+            return spirit == null ? DefaultAspectRatio : (float)spirit.width / spirit.height;
+        }
+
+        private Texture2D FindSpiritFrame(BattleCard card)
+        {
+            if (!string.Equals(card.type, "Spirit", StringComparison.OrdinalIgnoreCase))
+                return null;
+
+            return Array.Find(spiritFrames, entry => entry != null &&
+                string.Equals(entry.color, card.color, StringComparison.OrdinalIgnoreCase))?.texture;
         }
 
         internal void Draw(Transform parent, BattleCard card, bool compact)
         {
             var accent = Tint(card.color);
-            BattleUi.Fill(parent, "Base", BattleUi.Deep, 0, 0, 1, 1);
-            BattleUi.Fill(parent, "Illustration backing", Color.Lerp(BattleUi.Panel, accent, .25f),
-                .053f, .407f, .947f, .908f);
-            var illustration = art.Illustration(card);
-            if (illustration.Available)
-                DrawImage(parent, illustration, .059f, .414f, .941f, .904f);
-            else
+            var spirit = FindSpiritFrame(card);
+            if (spirit != null)
             {
-                var placeholder = BattleUi.Picture(parent, "Missing illustration", pendingArtwork,
-                    .059f, .414f, .941f, .904f);
-                if (placeholder != null)
-                    placeholder.color = Color.Lerp(Color.white, accent, .30f);
-                ui.Label(parent, "Artwork pending", compact ? 14 : 23, TextAnchor.MiddleCenter, BattleUi.Ink,
-                    .076f, .441f, .924f, .558f);
+                DrawSpirit(parent, card, spirit, accent, compact);
+                return;
             }
+
+            BattleUi.Fill(parent, "Base", BattleUi.Deep, 0, 0, 1, 1);
+            DrawArtwork(parent, card, accent, compact, .059f, .414f, .941f, .904f);
 
             var outline = BattleUi.Picture(parent, "Card frame", frame, 0, 0, 1, 1);
             if (outline != null)
@@ -100,6 +120,74 @@ namespace Battle.Cards
                 .076f, .018f, .923f, .05f);
         }
 
+        private void DrawSpirit(Transform parent, BattleCard card, Texture2D spirit, Color accent, bool compact)
+        {
+            DrawArtwork(parent, card, accent, compact, .052f, .459f, .951f, .977f);
+            BattleUi.Picture(parent, "Spirit frame", spirit, 0, 0, 1, 1);
+
+            ui.Label(parent, card.cost.ToString(), compact ? 24 : 48, TextAnchor.MiddleCenter,
+                BattleUi.Ink, .04f, .876f, .144f, .977f, true);
+            if (card.reduction > 0)
+            {
+                BattleUi.Fill(parent, "Reduction backing", BattleUi.Deep, .767f, .813f, .909f, .887f);
+                ui.Label(parent, $"−{card.reduction}", compact ? 15 : 25, TextAnchor.MiddleCenter, BattleUi.Gold,
+                    .767f, .813f, .909f, .887f, true);
+            }
+
+            ui.Label(parent, card.family ?? "", compact ? 11 : 19, TextAnchor.MiddleCenter, BattleUi.Muted,
+                .368f, .465f, .63f, .488f);
+            ui.Label(parent, card.name, compact ? 17 : 34, TextAnchor.MiddleCenter, BattleUi.Ink,
+                .061f, .403f, .945f, .458f, true);
+
+            var levels = card.levels ?? Array.Empty<CardLevel>();
+            for (var i = 0; i < Math.Min(3, levels.Length); i++)
+            {
+                var level = levels[i];
+                if (level == null)
+                    continue;
+
+                var y = .341f - .101f * i;
+                ui.Label(parent, level.cores.ToString(), compact ? 11 : 18, TextAnchor.MiddleCenter,
+                    BattleUi.Ink, .084f, y, .124f, y + .035f, true).resizeTextMinSize = 7;
+                ui.Label(parent, $"LV{level.level}", compact ? 10 : 16, TextAnchor.MiddleCenter,
+                    BattleUi.Ink, .127f, y, .20f, y + .035f, true).resizeTextMinSize = 7;
+                ui.Label(parent, level.bp.ToString(), compact ? 14 : 23, TextAnchor.MiddleCenter,
+                    BattleUi.Ink, .073f, y - .044f, .216f, y - .006f, true).resizeTextMinSize = 8;
+                if (!compact && level.soulCore)
+                    ui.Label(parent, "or Soul Core", 14, TextAnchor.MiddleCenter, BattleUi.Gold,
+                        .073f, y - .064f, .216f, y - .044f);
+            }
+
+            if (!compact && !string.IsNullOrWhiteSpace(card.rules))
+                ui.Label(parent, card.rules, 20, TextAnchor.UpperLeft, BattleUi.Ink,
+                    .258f, .141f, .904f, .355f);
+            ui.Label(parent, card.id + "  ·  " + card.rarity, compact ? 11 : 17, TextAnchor.MiddleLeft,
+                BattleUi.Ink, .258f, .082f, .81f, .124f);
+            if (!compact)
+                ui.Label(parent, card.illustrator ?? "", 15, TextAnchor.MiddleLeft, BattleUi.Muted,
+                    .258f, .052f, .807f, .082f);
+        }
+
+        private void DrawArtwork(Transform parent, BattleCard card, Color accent, bool compact,
+            float left, float bottom, float right, float top)
+        {
+            BattleUi.Fill(parent, "Illustration backing", Color.Lerp(BattleUi.Panel, accent, .25f),
+                left, bottom, right, top);
+            var illustration = art.Illustration(card);
+            if (illustration.Available)
+            {
+                DrawImage(parent, illustration, left, bottom, right, top);
+                return;
+            }
+
+            var placeholder = BattleUi.Picture(parent, "Missing illustration", pendingArtwork,
+                left, bottom, right, top);
+            if (placeholder != null)
+                placeholder.color = Color.Lerp(Color.white, accent, .30f);
+            ui.Label(parent, "Artwork pending", compact ? 14 : 23, TextAnchor.MiddleCenter, BattleUi.Ink,
+                left + .03f, bottom + .03f, right - .03f, bottom + .144f);
+        }
+
         internal static void DrawImage(Transform parent, CardArtwork artwork, float left, float bottom,
             float right, float top)
         {
@@ -126,6 +214,8 @@ namespace Battle.Cards
             "purple" => new Color(.78f, .59f, 1f),
             "green" => new Color(.43f, .9f, .58f),
             "blue" => new Color(.34f, .72f, 1f),
+            "yellow" => BattleUi.Gold,
+            "white" => new Color(.87f, .92f, 1f),
             _ => BattleUi.Cyan,
         };
     }

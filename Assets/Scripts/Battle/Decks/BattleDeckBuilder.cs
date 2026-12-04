@@ -23,6 +23,7 @@ namespace Battle.Decks
         [SerializeField] private Sprite metalRail;
         [SerializeField] private Texture2D control;
         [SerializeField] private Texture2D primary;
+        [SerializeField] private SpiritCardFrame[] spiritFrames;
         [SerializeField] private Texture2D pendingArtwork;
         private BattleCard[] catalog;
         private BattleCardArt artwork;
@@ -82,7 +83,7 @@ namespace Battle.Decks
             selected = catalog.FirstOrDefault();
             var fallback = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             ui = new BattleUi(regular != null ? regular : fallback, bold != null ? bold : fallback, control, primary);
-            face = new BattleCardFace(ui, artwork, frame, pendingArtwork);
+            face = new BattleCardFace(ui, artwork, frame, pendingArtwork, spiritFrames);
 
             if (EventSystem.current == null)
             {

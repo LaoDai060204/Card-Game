@@ -181,7 +181,7 @@ namespace Battle.Decks
                 ui.Label(preview, "No card selected", 26, TextAnchor.MiddleCenter,
                     BattleUi.Muted, 0, 0, 1, 1);
             else
-                face.Draw(CardSlot(preview, "Large composed card", 0, 0, 1, 1), selected, false);
+                face.Draw(CardSlot(preview, "Large composed card", selected), selected, false);
         }
 
         private void ApplyTileState(List<ShelfTile> tiles)
@@ -297,7 +297,7 @@ namespace Battle.Decks
                 var card = cards[index];
                 var viewport = BattleUi.Box(row, card.id, (index + .04f) / columns, .01f,
                     (index + .96f) / columns, .99f);
-                var tile = CardSlot(viewport, "Card tile", 0, 0, 1, 1);
+                var tile = CardSlot(viewport, "Card tile", card);
                 var button = BattleUi.ButtonSurface(tile, () => Select(card));
                 tile.gameObject.AddComponent<BattleCardFocus>().Changed = () =>
                 {
@@ -317,14 +317,12 @@ namespace Battle.Decks
             SetPage(library, shelf.horizontalNormalizedPosition);
         }
 
-        private static RectTransform CardSlot(Transform parent, string name, float left, float bottom,
-            float right, float top)
+        private RectTransform CardSlot(Transform parent, string name, BattleCard data)
         {
-            var viewport = BattleUi.Box(parent, "Card viewport", left, bottom, right, top);
-            var card = BattleUi.Box(viewport, name, 0, 0, 1, 1);
+            var card = BattleUi.Box(parent, name, 0, 0, 1, 1);
             var fit = card.gameObject.AddComponent<AspectRatioFitter>();
             fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
-            fit.aspectRatio = BattleCardFace.WidthPerHeight;
+            fit.aspectRatio = face.AspectRatio(data);
             return card;
         }
 
@@ -371,7 +369,7 @@ namespace Battle.Decks
             }
             BattleUi.Clear(detailMedia);
             if (view == DetailView.Card)
-                face.Draw(CardSlot(detailMedia, "Large composed card", 0, 0, 1, 1), selected, false);
+                face.Draw(CardSlot(detailMedia, "Large composed card", selected), selected, false);
             else
                 BattleCardFace.DrawCard(detailMedia, view == DetailView.Print
                     ? artwork.Print(selected) : artwork.Closeup(selected));
