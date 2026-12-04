@@ -7,6 +7,7 @@ namespace Battle.UI
 {
     public sealed partial class BattleModeScreen : MonoBehaviour
     {
+        private const string ModeControls = "A / ENTER   Select       B / ESC   Back";
         private enum Mode { Story, FreeBattle, Ranked, Customization }
 
         [SerializeField] private Mode mode;
@@ -34,7 +35,7 @@ namespace Battle.UI
             SetText("Currency", "0 BC", 29);
 
             Action("Back", "Back", Back);
-            SetText("Controls", "ENTER  Select    /    ESC  Back", 21, BattleUi.Muted, TextAnchor.MiddleLeft);
+            SetText("Controls", ModeControls, 21, BattleUi.Muted, TextAnchor.MiddleLeft);
 
             switch (mode)
             {
@@ -113,5 +114,28 @@ namespace Battle.UI
         }
 
         private Button[] Grid(string name) => Node(name).GetComponentsInChildren<Button>();
+
+        private (RawImage art, RawImage halo, AspectRatioFitter fit) CharacterStage(string slotName)
+        {
+            var slot = Node(slotName);
+            var art = slot.Find("Artwork").GetComponent<RawImage>();
+            var halo = BattleUi.Picture(slot, "Character halo", assets.CharacterHalo, 0, .01f, 1, .99f);
+            if (halo != null)
+                halo.transform.SetAsFirstSibling();
+            var fit = art.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            return (art, halo, fit);
+        }
+
+        private static void ShowCharacter((RawImage art, RawImage halo, AspectRatioFitter fit) stageView,
+            Texture2D artwork, Color accent)
+        {
+            stageView.art.texture = artwork;
+            stageView.art.enabled = artwork != null;
+            if (artwork != null)
+                stageView.fit.aspectRatio = artwork.width / (float)artwork.height;
+            if (stageView.halo != null)
+                stageView.halo.color = new Color(accent.r, accent.g, accent.b, .64f);
+        }
     }
 }

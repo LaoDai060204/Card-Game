@@ -50,20 +50,50 @@ MonoBehaviour:
   - {fileID: 2800000, guid: ff45ec98b52b52b48e1ce21719192fb4, type: 3}
   - {fileID: 2800000, guid: a521c79af54350b0a1b8cdf6bb7aa93e, type: 3}
   - {fileID: 2800000, guid: 92bee9a100e15994aa172728e13a1f86, type: 3}
-  opponents:
-  - {fileID: 2800000, guid: 87d832e5ef3b5906bb719735083a8324, type: 3}
-  - {fileID: 2800000, guid: 409377a5220958659d2e570a4b74fb4c, type: 3}
-  - {fileID: 2800000, guid: 256e89103d8350669f392815f95d6984, type: 3}
-  - {fileID: 2800000, guid: 7e0e24ca4ddd5aa9b755e64d18a8f202, type: 3}
-  - {fileID: 2800000, guid: da599805593359cabad706cda332b3c5, type: 3}
-  - {fileID: 2800000, guid: 019634d6f31b56b2ad4b2defd5776ae6, type: 3}
-  opponentStandees:
-  - {fileID: 2800000, guid: 13ef04b9d9d0559e97ab7b1c63d95e73, type: 3}
-  - {fileID: 2800000, guid: 087349c6f8b25c45a53eab1555b8a910, type: 3}
-  - {fileID: 2800000, guid: b3cd241b8c205fb8b59827b6de927acf, type: 3}
-  - {fileID: 2800000, guid: d12e9c9a6b5f53949762509e4f8e60b2, type: 3}
-  - {fileID: 0}
-  - {fileID: 2800000, guid: fb821491651b5560bd5a6eb1a7a6ce1d, type: 3}
+  roster:
+  - name: Sola
+    deck: Sunline Draw
+    difficulty: 2
+    frame: PortraitRed
+    accent: {r: 0.99, g: 0.4, b: 0.31, a: 1}
+    portrait: {fileID: 2800000, guid: 87d832e5ef3b5906bb719735083a8324, type: 3}
+    standee: {fileID: 2800000, guid: 13ef04b9d9d0559e97ab7b1c63d95e73, type: 3}
+  - name: Niko
+    deck: Tidal Control
+    difficulty: 3
+    frame: PortraitGreen
+    accent: {r: 0.4, g: 0.91, b: 0.69, a: 1}
+    portrait: {fileID: 2800000, guid: 409377a5220958659d2e570a4b74fb4c, type: 3}
+    standee: {fileID: 2800000, guid: 087349c6f8b25c45a53eab1555b8a910, type: 3}
+  - name: Kade
+    deck: Ash Rush
+    difficulty: 3
+    frame: PortraitPurple
+    accent: {r: 0.99, g: 0.59, b: 0.81, a: 1}
+    portrait: {fileID: 2800000, guid: 256e89103d8350669f392815f95d6984, type: 3}
+    standee: {fileID: 2800000, guid: b3cd241b8c205fb8b59827b6de927acf, type: 3}
+  - name: Vesper
+    deck: Night Archive
+    difficulty: 4
+    frame: PortraitPurple
+    accent: {r: 0.76, g: 0.61, b: 1, a: 1}
+    portrait: {fileID: 2800000, guid: 7e0e24ca4ddd5aa9b755e64d18a8f202, type: 3}
+    standee: {fileID: 2800000, guid: d12e9c9a6b5f53949762509e4f8e60b2, type: 3}
+  - name: Marlow
+    deck: Iron Ward
+    difficulty: 2
+    frame: PortraitSlate
+    accent: {r: 0.6, g: 0.78, b: 0.87, a: 1}
+    portrait: {fileID: 2800000, guid: da599805593359cabad706cda332b3c5, type: 3}
+    standee: {fileID: 0}
+  - name: Jun
+    deck: Jade Current
+    difficulty: 5
+    frame: PortraitYellow
+    accent: {r: 1, g: 0.76, b: 0.36, a: 1}
+    portrait: {fileID: 2800000, guid: 019634d6f31b56b2ad4b2defd5776ae6, type: 3}
+    standee: {fileID: 2800000, guid: fb821491651b5560bd5a6eb1a7a6ce1d, type: 3}
+  characterHalo: {fileID: 2800000, guid: 83110422a0a84caa92fc7279e120469d, type: 3}
   sleeves:
   - {fileID: 2800000, guid: 1dd197c114dd52c9a012ae37f16fedd4, type: 3}
   - {fileID: 2800000, guid: 2cfcce598e085b898e32fe963a48aa72, type: 3}

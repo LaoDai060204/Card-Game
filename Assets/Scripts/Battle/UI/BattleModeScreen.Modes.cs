@@ -5,10 +5,6 @@ namespace Battle.UI
 {
     public sealed partial class BattleModeScreen
     {
-        private static readonly string[] opponentNames = { "Sola", "Niko", "Kade", "Vesper", "Marlow", "Jun" };
-        private static readonly string[] opponentDecks = { "Sunline Draw", "Tidal Control", "Ash Rush", "Night Archive", "Iron Ward", "Jade Current" };
-        private static readonly string[] opponentFrames = { "Red", "Green", "Purple", "Purple", "Slate", "Yellow" };
-        private static readonly int[] opponentDifficulty = { 2, 3, 3, 4, 2, 5 };
         private static readonly string[] prologue =
         {
             "Ren sets the last card on the table. Beyond the windows, the city lights come on one block at a time.",
@@ -24,7 +20,8 @@ namespace Battle.UI
         };
         private static readonly string[] playmatNames = { "Observatory", "Sunset Club", "Tidal Grid", "Tournament Rail" };
         private Button[] opponentTiles;
-        private AspectRatioFitter opponentArtFit;
+        private (RawImage art, RawImage halo, AspectRatioFitter fit) opponentStage;
+        private (RawImage art, RawImage halo, AspectRatioFitter fit) avatarStage;
         private int category;
         private int item;
         private Button[] itemTiles;
@@ -50,6 +47,7 @@ namespace Battle.UI
             SetText("Dialogue", "Ren arrives at the rooftop card club on the eve of his first tournament.", 28, null,
                 TextAnchor.MiddleLeft);
             SetText("Start chapter", "Read prologue");
+            SetText("Controls", ModeControls, 21, BattleUi.Muted, TextAnchor.MiddleLeft);
         }
 
         private void AdvanceStory()
@@ -62,6 +60,8 @@ namespace Battle.UI
 
             SetText("Dialogue", prologue[storyPage], 28, null, TextAnchor.MiddleLeft);
             SetText("Start chapter", storyPage == prologue.Length - 1 ? "Finish" : "Continue");
+            SetText("Controls", $"Prologue  {storyPage + 1} / {prologue.Length}       {ModeControls}",
+                21, BattleUi.Muted, TextAnchor.MiddleLeft);
         }
 
         private void SetupFreeBattle()
@@ -69,38 +69,51 @@ namespace Battle.UI
             SetText("Screen title", "FREE BATTLE", 44);
             SetText("Difficulty label", "DIFFICULTY", 22, BattleUi.Muted, TextAnchor.MiddleLeft);
             SetText("Deck label", "CPU DECK", 22, BattleUi.Muted, TextAnchor.MiddleLeft);
-            opponentArtFit = Node("Opponent standee").Find("Artwork").gameObject.AddComponent<AspectRatioFitter>();
-            opponentArtFit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            opponentStage = CharacterStage("Opponent standee");
             opponentTiles = Grid("Opponent grid");
             for (var i = 0; i < opponentTiles.Length; i++)
             {
                 var index = i;
                 var tile = opponentTiles[index];
-                Media(tile.transform, assets.Opponents[index], 1.25f);
-                Write(tile.GetComponentInChildren<Text>(), opponentNames[index], 29);
+                var available = index < assets.Roster.Length;
+                tile.gameObject.SetActive(available);
+                if (!available)
+                    continue;
+
+                var entry = assets.Roster[index];
+                Media(tile.transform, entry.portrait, 1.25f);
+                var name = tile.transform.Find("Name") as RectTransform;
+                name.anchorMax = new Vector2(.72f, .20f);
+                Write(name.GetComponentInChildren<Text>(), entry.name, 29, null, TextAnchor.MiddleLeft);
+                ui.Label(tile.transform, $"{entry.difficulty}/5", 21, TextAnchor.MiddleRight, entry.accent,
+                    .73f, .05f, .90f, .20f, true);
+                tile.gameObject.AddComponent<BattleSelectionFocus>().Changed = () => SelectOpponent(index);
                 tile.onClick.AddListener(() => SelectOpponent(index));
             }
             SetText("Start duel", "Battle coming soon", 34, BattleUi.Muted);
             FindButton("Start duel").interactable = false;
-            SelectOpponent(0);
-            opponentTiles[0].Select();
+            if (assets.Roster.Length != 0)
+            {
+                SelectOpponent(0);
+                opponentTiles[0].Select();
+            }
+            else
+                FindButton("Back").Select();
         }
 
         private void SelectOpponent(int index)
         {
-            var difficulty = opponentDifficulty[index];
-            var artwork = assets.OpponentStandee(index);
-            Media(Node("Opponent standee"), artwork);
-            opponentArtFit.aspectRatio = artwork.width / (float)artwork.height;
-            SetText("Opponent name", opponentNames[index], 40);
-            SetText("Difficulty value", $"{difficulty}/5", 28, BattleUi.Gold);
-            SetText("Deck name", opponentDecks[index], 29, null, TextAnchor.MiddleLeft);
+            var entry = assets.Roster[index];
+            ShowCharacter(opponentStage, entry.CharacterArt, entry.accent);
+            SetText("Opponent name", entry.name, 40);
+            SetText("Difficulty value", $"{entry.difficulty}/5", 28, entry.accent);
+            SetText("Deck name", entry.deck, 29, null, TextAnchor.MiddleLeft);
             for (var i = 0; i < 5; i++)
                 Node($"Difficulty star {i + 1}").GetComponent<Image>().color =
-                    i < difficulty ? BattleUi.Gold : new Color(.52f, .55f, .59f);
-            for (var i = 0; i < opponentTiles.Length; i++)
+                    i < entry.difficulty ? entry.accent : new Color(.52f, .55f, .59f);
+            for (var i = 0; i < Mathf.Min(opponentTiles.Length, assets.Roster.Length); i++)
                 opponentTiles[i].GetComponent<Image>().sprite = assets.Frame(i == index
-                    ? "PortraitSelected" : "Portrait" + opponentFrames[i]);
+                    ? "PortraitSelected" : assets.Roster[i].frame) ?? assets.Frame("Portrait");
         }
 
         private void SetupRanked()
@@ -133,7 +146,7 @@ namespace Battle.UI
         private void SetupCustomization()
         {
             SetText("Screen title", "CUSTOMIZATION", 42);
-            Media(Node("Standee"), assets.RenStandee, .48f);
+            avatarStage = CharacterStage("Standee");
             itemTiles = Grid("Item grid");
             equippedMarks = new Image[itemTiles.Length];
             for (var i = 0; i < itemTiles.Length; i++)
@@ -146,6 +159,7 @@ namespace Battle.UI
                 image.sprite = assets.Frame("Check");
                 image.raycastTarget = false;
                 equippedMarks[i] = image;
+                tile.gameObject.AddComponent<BattleSelectionFocus>().Changed = () => PreviewItem(index);
                 tile.onClick.AddListener(() => PreviewItem(index));
             }
 
@@ -166,12 +180,12 @@ namespace Battle.UI
             FindButton("Sleeves").Select();
         }
 
-        private int ItemCount() => category switch
+        private int ItemCount() => Mathf.Min(itemTiles.Length, category switch
         {
             0 => assets.Sleeves.Length,
             1 => assets.Playmats.Length,
-            _ => assets.Opponents.Length + 1
-        };
+            _ => assets.Roster.Length + 1
+        });
 
         private Texture2D ItemArt(int index) => category switch
         {
@@ -206,7 +220,7 @@ namespace Battle.UI
             {
                 0 => sleeveNames[item],
                 1 => playmatNames[item],
-                _ => item == 0 ? "Ren" : opponentNames[item - 1]
+                _ => item == 0 ? "Ren" : assets.Roster[item - 1].name
             };
             var selected = Mathf.Clamp(BattleModeAssets.Equipped(categories[category]), 0, ItemCount() - 1);
             var ratio = category == 0 ? .71f : category == 1 ? 1.78f : 1;
@@ -216,6 +230,10 @@ namespace Battle.UI
             media.anchorMin = new Vector2(.07f, bottom);
             media.anchorMax = new Vector2(.93f, 1 - bottom);
 
+            var avatar = category == 2 ? item : Mathf.Clamp(BattleModeAssets.Equipped("Avatars"), 0, assets.Roster.Length);
+            var character = avatar == 0 ? null : assets.Roster[avatar - 1];
+            ShowCharacter(avatarStage, character == null ? assets.RenStandee : character.CharacterArt,
+                character == null ? BattleUi.Cyan : character.accent);
             SetText("Selected item name", title, 27);
             equip.interactable = item != selected;
             Write(equipLabel, equip.interactable ? "Equip" : "Equipped", 24, BattleUi.Ink);

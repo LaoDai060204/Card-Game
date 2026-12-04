@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -8,6 +9,7 @@ namespace Battle.UI
     {
         private const float DesignAspect = 16f / 9f;
         private const string CancelInput = "Cancel";
+        private static string lastMode;
 
         [SerializeField] private RectTransform stage;
         [SerializeField] private RectTransform duelist;
@@ -44,8 +46,13 @@ namespace Battle.UI
             stay.onClick.AddListener(CloseExitDialog);
             confirmExit.onClick.AddListener(Quit);
             FitStage();
-            Pick(items[0]);
-            items[0].Focus();
+            var initial = string.IsNullOrEmpty(lastMode)
+                ? items[0]
+                : Array.Find(items, item => item.Destination == lastMode) ?? items[0];
+            foreach (var item in items)
+                item.SetHighlighted(item == initial);
+            selected = initial;
+            initial.Focus();
         }
 
         private void OnDestroy()
@@ -110,6 +117,8 @@ namespace Battle.UI
         {
             status.text = mode + " is not available yet.";
         }
+
+        internal static void RememberMode(string destination) => lastMode = destination;
 
         private void OpenExitDialog()
         {

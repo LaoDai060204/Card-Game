@@ -19,6 +19,8 @@ namespace Battle.UI
         private void OnEnable() => button.onClick.AddListener(Open);
         private void OnDisable() => button.onClick.RemoveListener(Open);
 
+        internal string Destination => destinationScene;
+
         public void OnSelect(BaseEventData eventData) => menu.Pick(this);
 
         public void OnPointerEnter(PointerEventData eventData)
@@ -41,6 +43,7 @@ namespace Battle.UI
         {
             if (!string.IsNullOrWhiteSpace(destinationScene) && Application.CanStreamedLevelBeLoaded(destinationScene))
             {
+                BattleMainMenu.RememberMode(destinationScene);
                 SceneManager.LoadSceneAsync(destinationScene);
                 return;
             }

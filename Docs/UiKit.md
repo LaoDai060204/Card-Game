@@ -6,6 +6,10 @@ Bộ khung Unity gồm sáu bố cục trống 1920 × 1080. Tệp nền, sprite
 
 Mở `Assets/Scenes/Boot.unity`, bấm Play và chọn chế độ từ Main Menu. Story Mode có đoạn mở đầu đọc từng trang. Free Battle có sáu hồ sơ đối thủ để chọn. Ranked Match hiển thị hồ sơ và trạng thái ghép trận ngoại tuyến. Customization lưu lưng bài, playmat và avatar trên máy. Avatar đã trang bị xuất hiện trong Main Menu và Ranked Match.
 
+Dùng phím mũi tên hoặc tay cầm để di chuyển qua các ô đối thủ và avatar. Khung xem toàn thân cập nhật theo ô đang chọn. Trong Customization, bấm **Equip** để lưu avatar. Khi quay lại Main Menu, focus trở về chế độ vừa mở.
+
+Mở [BattleModeAssets.asset](../Assets/Texture/ModeScreens/BattleModeAssets.asset) trong Inspector để chỉnh tên, bộ bài hiển thị, độ khó, màu nhấn, ảnh vuông và ảnh toàn thân trong cùng một mục **Roster**. Ảnh toàn thân giữ tỷ lệ của tệp nguồn. Giữ thứ tự các mục nếu muốn avatar đã lưu trên máy tiếp tục trỏ đến đúng nhân vật.
+
 Các scene chế độ đọc bố cục trong `Layouts` và dùng chung bộ khung với prefab mẫu. Đấu CPU và ghép trận online cần luồng đấu và dịch vụ tương ứng.
 
 | Bố cục | Thành phần |

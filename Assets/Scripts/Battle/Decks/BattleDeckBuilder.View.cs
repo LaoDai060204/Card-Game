@@ -107,7 +107,7 @@ namespace Battle.Decks
             deckMeter = BattleUi.Fill(content, "Deck composition", BattleUi.Deep,
                 .362f, .13f, .954f, .144f).rectTransform;
 
-            ui.Button(content, "‹ Main menu", ReturnHome, .033f, .021f, .147f, .081f);
+            ui.Button(content, "B / ESC   Back", ReturnHome, .033f, .021f, .147f, .081f);
             status = ui.Label(content, "", 22, TextAnchor.MiddleLeft, BattleUi.Muted,
                 .168f, .025f, .644f, .078f);
             remove = ui.Button(content, "− Remove", () => Edit(false), .659f, .019f, .797f, .081f);
@@ -299,7 +299,7 @@ namespace Battle.Decks
                     (index + .96f) / columns, .99f);
                 var tile = CardSlot(viewport, "Card tile", card);
                 var button = BattleUi.ButtonSurface(tile, () => Select(card));
-                tile.gameObject.AddComponent<BattleCardFocus>().Changed = () =>
+                tile.gameObject.AddComponent<BattleSelectionFocus>().Changed = () =>
                 {
                     RevealTile(shelf, index, cards.Length - ItemsPerPage);
                     Select(card);

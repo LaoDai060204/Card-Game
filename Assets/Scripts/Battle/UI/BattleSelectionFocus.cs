@@ -2,9 +2,9 @@ using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-namespace Battle.Decks
+namespace Battle.UI
 {
-    public sealed class BattleCardFocus : MonoBehaviour, ISelectHandler
+    public sealed class BattleSelectionFocus : MonoBehaviour, ISelectHandler
     {
         internal Action Changed { private get; set; }
 
